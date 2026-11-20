@@ -1,0 +1,25 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+src/*.egg-info/
+build/
+dist/
+
+# Jupyter & IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Local datasets, heavy feature caches & MLflow local store
+data/
+outputs/
+LightShift_outputs/
+mlruns/
+
+# Environment secrets & temporary files
+.env
+*.tmp
+*.tmp.npz

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lightshift-patchcore"
+version = "1.0.0"
+description = "Robust industrial visual anomaly detection under illumination shift with PatchCore, channel moment alignment (B2), and split-conformal calibration (B3)."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "Abdelbari BENOUARRAK" },
+    { name = "Yassine FARAH" },
+    { name = "Saad BENHAIMER" },
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

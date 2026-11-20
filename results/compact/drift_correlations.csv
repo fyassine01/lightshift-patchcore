@@ -1,0 +1,5 @@
+layer,outcome,conditions,spearman
+layer2,image_auroc,15,0.7857142857142856
+layer2,aupro_30,15,0.9428571428571427
+layer3,image_auroc,15,0.4642857142857142
+layer3,aupro_30,15,0.4535714285714285

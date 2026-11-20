@@ -1,0 +1,15 @@
+{
+  "reference": {
+    "score": 3.50707745552063,
+    "threshold": 1.9747904019868612,
+    "alarm": true
+  },
+  "adapted": {
+    "score": 3.808997392654419,
+    "threshold": 2.5223050061422194,
+    "alarm": true
+  },
+  "image": "bottle/test/broken_large/000.png",
+  "factor": 0.6,
+  "latency_ms": 491.5794000007736
+}

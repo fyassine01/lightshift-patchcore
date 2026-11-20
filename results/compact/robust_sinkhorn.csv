@@ -1,0 +1,2 @@
+condition,method,auroc,ap,f1,fp,fn,fpr,f1_oracle,threshold
+brightness_2,robust_sinkhorn_local,0.9365079365079365,0.9827465462331644,0.863013698630137,20,0,1.0,0.9344262295081968,0.506792426109314

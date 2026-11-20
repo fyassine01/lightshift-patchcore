@@ -1,0 +1,21 @@
+name: Verify LightShift
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt -r requirements-service.txt
+      - run: python -m pip install --no-build-isolation --no-deps -e .
+      - run: python -m unittest discover -s tests -t . -v
+      - run: >-
+          python experiments/evaluate_pilot.py &&
+          python experiments/summarize_categories.py &&
+          python experiments/paired_tests.py &&
+          python experiments/lighting_drift.py &&
+          python experiments/grid_calibration_study.py &&
+          python experiments/make_report.py
