@@ -142,8 +142,9 @@ def main(argv=None):
     patchcore.metrics.compute_imagewise_retrieval_metrics = observed_metrics
 
     reference_run = args.out / "reference_run"
-    cli = [str(reference_run),
-           "--seed", "0", "--log_group", "screw_wr50_p001", "--log_project", "milestone2_diagnostic",
+    # Group options before RESULTS_PATH, as in the authors' sample_training.sh.
+    cli = ["--seed", "0", "--log_group", "screw_wr50_p001", "--log_project", "milestone2_diagnostic",
+           str(reference_run),
            "patch_core", "-b", "wideresnet50", "-le", "layer2", "-le", "layer3",
            "--pretrain_embed_dimension", "1024", "--target_embed_dimension", "1024",
            "--anomaly_scorer_num_nn", "1", "--patchsize", "3",
