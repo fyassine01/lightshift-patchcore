@@ -99,3 +99,4 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | MVTec AD official split | user (M2 prep) | reference `MVTecDataset` code | folder split (train/good, test/<type>, ground_truth). Per-category counts: no primary source readable today | NOT VERIFIED |
 | Dataset verifier | user (M2 prep) | `experiments/verify_datasets.py`; `VerifierTests` (4) | fake MVTec, VisA and M2AD folders: missing masks, missing files and a wrong split hash are reported; no root → NOT RUN | PASS |
 | Datasets present on this machine | — | `verify_datasets.py` for mvtec_ad, visa and m2ad | no root set | NOT RUN |
+| CI green on GitHub, commit `7442aaf` (milestone 2 preparation) | 07 | GitHub Actions `verify.yml`, [run 52545276940](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52545276940) | job `test` success, 14:49:28–14:51:38 UTC; all 6 steps success | PASS |
