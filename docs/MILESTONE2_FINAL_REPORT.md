@@ -5,7 +5,9 @@
 **Frozen gate verdict: PASS.** Each category is within ± 2 points and the mean is within ± 1 point (`configs/reproduction.toml`, chunk 08).
 **Project subject (GO/NO-GO 1, "± 1 point", per category): not met for screw** (−1.09). Pill and capsule are within ± 1. Both readings are given below. The targets, the seed and the configuration were not changed before or after the run.
 
-Milestone 2 is proposed for review on the frozen criterion. The reviewer decides whether the ± 1 reading of the subject also applies; see §6.
+**Review, 29 December 2026:** the frozen gate is accepted as PASS. The ± 1 discrepancy for screw stays documented and open for the teacher; milestone 3 waits for that review. Handover: [MILESTONE2_HANDOVER.md](MILESTONE2_HANDOVER.md).
+
+Milestone 2 was proposed for review on the frozen criterion. The reviewer decides whether the ± 1 reading of the subject also applies; see §6.
 
 ## 1. Dataset
 

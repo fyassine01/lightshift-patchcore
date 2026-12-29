@@ -168,4 +168,6 @@ Details: [MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md). Gate run on 2
 | Frozen protocols, code and main unchanged | user | `git diff protocol-v2.2-frozen HEAD` on the protocol files; `git diff 9a854b8 HEAD -- src experiments configs`; `git rev-parse main` | no difference; main `733f2c4` | PASS |
 | Regression suite after the gate | 07 | unittest, with and without `MVTEC_AD_ROOT` | 121 OK (2 skipped); 121 OK (1 skipped) | PASS |
 | CI green on GitHub, gate results commit `9122dec` | 07 | GitHub Actions `verify.yml`, [run 52572642307](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52572642307) | run success, 17:15:32–17:18:10 UTC | PASS |
+| Review of the gate | review | — | frozen gate accepted as PASS (29 December 2026); screw's ± 1 discrepancy left open for the teacher — [MILESTONE2_HANDOVER.md](MILESTONE2_HANDOVER.md) | PASS (frozen rule); ± 1 question open |
+| Authors' code on real screw images | review | proposed in the handover §4 | separate diagnostic; cannot change the gate | NOT RUN (needs approval) |
 | Competing methods, B1–B3, M2AD images | review | — | not run | NOT RUN (by rule) |
