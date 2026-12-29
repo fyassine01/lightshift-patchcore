@@ -1,17 +1,27 @@
-# LightShift-PatchCore: frozen protocol v2 (docs/PROTOCOL.md). Do not edit after the first final run.
+# LightShift-PatchCore: protocol v2 (docs/PROTOCOL.md). Do not edit after the first final run.
 # Any change needs a new version number and an entry in docs/PROTOCOL.md, section "Change log".
-version = "2.0"
-status = "proposed"               # becomes "frozen" once the supervisor and the team approve it
+version = "2.1"
+status = "proposed"               # becomes "frozen" once the milestone 1 review is complete
 
 [calibration]
 alpha = 0.10                       # target false-positive rate
 min_calibration_images = 9         # = ceil(1/alpha) - 1, checked by lightshift.config
 calibration_draws = 200            # draws of the target images per (budget, allocation)
 correction_draws_min = 20          # B2 draws, docs/chunk05.md
-tolerance_delta = 0.05             # optional 95 % tolerance limit, needs >= 29 images at alpha 10 %
+# Two DIFFERENT guarantees, reported as two different methods, never merged:
+marginal_guarantee = "B3 (conformal): E[FPR] <= alpha, averaged over calibration draws, under exchangeability; no guarantee for one given calibration set"
+tolerance_guarantee = "B3-tol (tolerance limit): P(FPR <= alpha) >= 1 - tolerance_delta over the calibration draw; needs >= 29 images at alpha 10 %"
+tolerance_delta = 0.05
+
+[acceptance]
+# Engineering acceptance margin, fixed in advance. It is NOT a statistical guarantee: it only
+# decides whether a measured mean FPR is accepted as "at alpha" given a finite test set.
+engineering_margin = 0.02
+rule = "accepted if mean FPR over draws <= alpha + engineering_margin"
 
 [budget]
 total_target_images = [10, 20, 30, 50]   # n: same total for every method (equal-budget rule)
+primary_budget = 20                      # the main comparison is run at n = 20; other budgets are exploratory
 # Allocation = (n_correction, n_calibration), n_correction + n_calibration = n, n_calibration >= 9.
 # n_calibration grid, per budget. n_correction = 0 is "calibration only" (B3 alone).
 [budget.n_calibration]
@@ -21,26 +31,47 @@ total_target_images = [10, 20, 30, 50]   # n: same total for every method (equal
 "50" = [9, 10, 20, 30, 40, 50]
 
 [selection]
-# The best allocation is chosen on the development set only, then frozen.
-development_dataset = "VisA"
-criterion = "max mean recall among allocations whose mean FPR over draws <= alpha + 0.02"
-fpr_margin = 0.02                  # margin for the finite number of normal test images; proposal, to approve
+# Development and split selection on VisA + synthetic shifts only, then frozen BEFORE any M2AD run.
+development_dataset = "VisA + synthetic shifts"
+criterion = "max mean recall among allocations accepted by [acceptance]"
 tie_break = "larger n_calibration"
+# Filled once, by the VisA selection run. lightshift.config.require_frozen_selection refuses any
+# M2AD or MVTec AD evaluation while these are empty.
+frozen_allocation = ""             # e.g. "11+9" (n_correction + n_calibration) at the primary budget
+frozen_b2_variant = ""
+frozen_by_run = ""                 # run record file of the VisA selection
+frozen_at_commit = ""
 
 [main_comparison]
 # Fixed before any final run (docs/chunk05.md: one main comparison).
-treatment = "B2 + B3, with the B2 variant and the allocation selected on VisA"
+treatment = "B2 + B3, with the B2 variant and the allocation frozen on VisA"
 control = "B3 only: all n images used for calibration"
+budget = 20
 primary_endpoint = "recall at the calibrated threshold, mean over 200 draws"
-validity_condition = "mean FPR over draws <= alpha + 0.02"
+acceptance_condition = "mean FPR over draws accepted by [acceptance] (engineering margin, not a guarantee)"
 co_primary_reported = "FPR (mean, 5th and 95th percentile over draws)"
 unit = "category"
 test = "Wilcoxon signed-rank, two-sided, paired by category"
-datasets = ["M2AD", "MVTec AD + synthetic shifts"]
+datasets = ["M2AD custom single-view cross-illumination protocol", "MVTec AD + synthetic shifts"]
+
+[datasets.m2ad]
+name = "M2AD (Multi-View Multi-Illumination Anomaly Detection), arXiv 2505.10996"
+protocol = "custom single-view cross-illumination protocol"
+not_the_official_benchmark = "not M2AD-Invariant, not M2AD-Synergy; results are not comparable with published M2AD numbers"
+split_unit = "specimen"
 
 [splits]
 seeds = [0, 1, 2, 3, 4]            # >= 5 seeds for the split and the coreset (docs/chunk05.md)
 split_unit = "scene"               # MVTec AD: original image; M2AD: specimen
+target_pool_min_extra = 10         # a budget n needs a TARGET POOL of >= n + 10 scenes; this says nothing about the test set
+
+[reliability]
+# Normal test units = independent specimens (M2AD) or original images (MVTec AD), not images.
+fpr_unit = "specimen"
+interval = "Clopper-Pearson, 95 %"
+low_sample_rule = "flag LOW SAMPLE when the 95 % interval half-width at FPR = alpha exceeds engineering_margin"
+# At alpha 10 % and margin 0.02 this needs >= 865 independent normal units (lightshift.metrics.min_units_for_margin).
+low_sample_reporting = "reported, marked indicative, never used to claim FPR control"
 
 [shifts]
 test_families = ["brightness", "gamma", "contrast", "temperature", "shade"]
@@ -54,6 +85,8 @@ primary = ["fpr", "recall"]
 complementary = ["auroc_per_lighting", "au_pro_0.30", "au_pro_0.05"]
 secondary = ["f1", "ap_with_defect_rate", "pixel_auroc"]
 system = ["latency_p95_ms", "bank_patches", "bank_build_seconds"]
-bootstrap_unit = "category"
+per_category_ci = "cluster bootstrap over specimens (lightshift.metrics.cluster_bootstrap_ci)"
+overall_ci = "two-stage bootstrap: categories, then specimens inside each (lightshift.metrics.two_stage_bootstrap_ci)"
+calibration_draw_spread = "5th-95th percentile over the 200 draws, reported separately from the confidence interval"
 bootstrap_resamples = 10000
 multiple_comparisons = "holm"

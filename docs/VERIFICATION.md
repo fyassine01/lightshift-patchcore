@@ -2,7 +2,7 @@
 
 Updated at the end of each milestone. PASS = the command was run and gave the evidence shown. FAIL = run, did not meet the requirement. NOT RUN = not executed yet; no result is claimed.
 
-Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-1-base`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **63 tests, 62 pass, 1 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`).
+Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-1-base` (protocol v2.1), Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **72 tests, 71 pass, 1 skipped** (63 at commit `57bb192`) (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`).
 
 ## Milestone 0: audit
 
@@ -42,7 +42,20 @@ Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -
 | Run record: commit, config hash, seed, image IDs, versions, hardware | 07 | `tests.test_runlog_config.RunRecordTests` | JSON record | PASS |
 | Archived v1 results still reproduce after the refactor | — | `evaluate_pilot`, `summarize_categories`, `paired_tests`, `lighting_drift`, `grid_calibration_study` | all run; `git status results/` shows no change | PASS |
 | B1 robustness claim withdrawn | 05, 10 | README l. 35, AVANCEMENT l. 31, report p. 6 | rows marked "diag." | PASS |
-| CI green on GitHub for this branch | 07 | GitHub Actions `verify.yml` | not pushed yet | NOT RUN |
+| CI green on GitHub, commit `57bb192` | 07 | GitHub Actions `verify.yml`, [run 52536719071](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52536719071) | job `test` success, 14:02:34–14:05:19 UTC; 6 steps success: checkout, setup-python 3.12, pip install (85 s), editable install, unittest (13 s), v1 scripts + report (28 s). Per-test log lines not retrieved: the logs endpoint needs a GitHub token | PASS |
+
+## Milestone 1 review refinements (protocol v2.1)
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| α = 10 %, n = 20 primary, minimum 9 calibration images, equal total budget | review 4 | `tests.test_reliability.ProtocolReviewTests.test_review_decisions`, `test_main_comparison_must_use_primary_budget` | config values checked; main comparison at another budget refused | PASS |
+| Marginal (B3) and 95 % tolerance (B3-tol) guarantees kept separate | review 4; chunk 10 | same test; [PROTOCOL.md](PROTOCOL.md) §2.1 | two fields, two methods | PASS |
+| α + 0.02 is an engineering acceptance margin, not a guarantee | review 4 | same test | `[acceptance]` section, wording checked | PASS |
+| Specimen-level, dependence-aware intervals | review 4 | `ClusterBootstrapTests` | 60 specimens × 5 identical images: specimen interval ≈ one-image-per-specimen interval (± 0.03); image resampling < 0.7 × that width | PASS |
+| Exact FPR interval and LOW SAMPLE flag | review 4; chunk 04 | `FprReliabilityTests` | zero-alarm bounds 22.1 / 8.9 / 5.0 / 0.7 % as in chunk 04; 865 units needed at α = 10 %, margin 0.02; 30 units flagged | PASS |
+| VisA selection frozen before M2AD | review 5 | `test_evaluation_refused_before_visa_selection` | `SelectionNotFrozenError` while [selection] is empty; frozen split with < 9 calibration images refused | PASS |
+| M2AD named a custom single-view cross-illumination protocol, not M2AD-Invariant | review 6 | `test_review_decisions`; [PROTOCOL.md](PROTOCOL.md) §3 | | PASS |
+| CI green on GitHub for the refinement commit | 07 | GitHub Actions | pending | NOT RUN |
 
 ## Later milestones
 

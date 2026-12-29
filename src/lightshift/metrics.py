@@ -10,9 +10,13 @@ labels and is a DIAGNOSTIC tool only (docs/chunk03.md), never a method.
 """
 from __future__ import annotations
 
+import math
+import warnings
+from contextlib import contextmanager
+
 import numpy as np
 from scipy.ndimage import label as connected_components
-from scipy.stats import rankdata
+from scipy.stats import beta, norm, rankdata
 from sklearn.metrics import average_precision_score
 
 
@@ -183,6 +187,125 @@ def bootstrap_ci(values, n_boot: int = 10_000, level: float = 0.95, seed: int = 
     a = (1 - level) / 2
     return dict(mean=float(v.mean()), low=float(np.quantile(means, a)), high=float(np.quantile(means, 1 - a)),
                 n_units=len(v), n_boot=n_boot, level=level)
+
+
+def binomial_ci(k: int, m: int, level: float = 0.95) -> tuple[float, float]:
+    """Exact two-sided Clopper-Pearson interval for a rate k/m."""
+    if not 0 <= k <= m or m < 1:
+        raise ValueError("need 0 <= k <= m and m >= 1")
+    a = 1 - level
+    low = 0.0 if k == 0 else float(beta.ppf(a / 2, k, m - k + 1))
+    high = 1.0 if k == m else float(beta.ppf(1 - a / 2, k + 1, m - k))
+    return low, high
+
+
+def fpr_upper_bound(fp: int, m: int, level: float = 0.95) -> float:
+    """One-sided exact upper bound on the FPR (with fp = 0: 1 - (1 - level)^(1/m), docs/chunk04.md)."""
+    if not 0 <= fp <= m or m < 1:
+        raise ValueError("need 0 <= fp <= m and m >= 1")
+    return 1.0 if fp == m else float(beta.ppf(level, fp + 1, m - fp))
+
+
+def min_units_for_margin(alpha: float, margin: float, level: float = 0.95) -> int:
+    """Independent normal units needed so that a 95 % interval around FPR = alpha has half-width <= margin."""
+    z = float(norm.ppf(1 - (1 - level) / 2))
+    return math.ceil(z * z * alpha * (1 - alpha) / margin**2 - 1e-9)
+
+
+def fpr_reliability(fp: int, n_normal_units: int, alpha: float, margin: float = 0.02, level: float = 0.95) -> dict:
+    """FPR with its exact interval, and an explicit LOW-SAMPLE flag.
+
+    `n_normal_units` counts INDEPENDENT normal units (specimens or scenes), not images: several
+    images of one specimen are not independent. The flag is raised when there are too few units to
+    tell the FPR apart from alpha + margin (half-width of the 95 % interval at FPR = alpha > margin).
+    A flagged result is reported, marked "indicative", and never used to claim FPR control.
+    """
+    low, high = binomial_ci(fp, n_normal_units, level)
+    needed = min_units_for_margin(alpha, margin, level)
+    return dict(
+        fpr=fp / n_normal_units,
+        ci_low=low,
+        ci_high=high,
+        upper_bound=fpr_upper_bound(fp, n_normal_units, level),
+        n_normal_units=n_normal_units,
+        min_units_for_margin=needed,
+        low_sample=n_normal_units < needed,
+    )
+
+
+@contextmanager
+def _quiet():
+    """Undefined resamples (empty class) give NaN; silence numpy's warnings for them only."""
+    with warnings.catch_warnings(), np.errstate(invalid="ignore", divide="ignore"):
+        warnings.simplefilter("ignore", RuntimeWarning)
+        yield
+
+
+def _percentile_interval(values, level):
+    v = np.asarray(values, dtype=float)
+    valid = v[np.isfinite(v)]
+    if len(valid) == 0:
+        raise ValueError("no valid bootstrap resample")
+    a = (1 - level) / 2
+    return float(np.quantile(valid, a)), float(np.quantile(valid, 1 - a)), int(len(v) - len(valid))
+
+
+def cluster_bootstrap_ci(statistic, clusters, n_boot: int = 10_000, level: float = 0.95, seed: int = 0, **arrays) -> dict:
+    """Bootstrap that resamples whole CLUSTERS (specimens), keeping all their images together.
+
+    `statistic(**arrays)` returns a number; `arrays` are per-image arrays aligned with `clusters`.
+    Use it for per-category results when one specimen gives several images (views, lightings):
+    resampling images would treat correlated images as independent and give intervals too narrow.
+    Resamples where the statistic is undefined (e.g. no normal image drawn) are dropped and counted.
+    """
+    clusters = np.asarray(clusters)
+    data = {k: np.asarray(v) for k, v in arrays.items()}
+    if any(len(v) != len(clusters) for v in data.values()):
+        raise ValueError("every array must be aligned with `clusters`")
+    ids, inverse = np.unique(clusters, return_inverse=True)
+    if len(ids) < 2:
+        raise ValueError("need at least two clusters")
+    members = [np.flatnonzero(inverse == i) for i in range(len(ids))]
+    rng = np.random.default_rng(seed)
+    stats = []
+    for _ in range(n_boot):
+        idx = np.concatenate([members[i] for i in rng.integers(0, len(ids), len(ids))])
+        with _quiet():
+            stats.append(statistic(**{k: v[idx] for k, v in data.items()}))
+    low, high, dropped = _percentile_interval(stats, level)
+    return dict(estimate=float(statistic(**data)), low=low, high=high, n_clusters=len(ids), n_images=len(clusters),
+                n_boot=n_boot, dropped_resamples=dropped, level=level)
+
+
+def two_stage_bootstrap_ci(statistic, categories: dict, n_boot: int = 10_000, level: float = 0.95, seed: int = 0) -> dict:
+    """Mean over categories of a per-category statistic, resampling categories, then specimens inside each.
+
+    `categories` maps a category to {"clusters": [...], <array name>: [...], ...}. This is the
+    interval used for overall results: it accounts for the variability between categories and for
+    the dependence between images of one specimen.
+    """
+    prepared = []
+    for name, d in categories.items():
+        clusters = np.asarray(d["clusters"])
+        arrays = {k: np.asarray(v) for k, v in d.items() if k != "clusters"}
+        ids, inverse = np.unique(clusters, return_inverse=True)
+        prepared.append((arrays, [np.flatnonzero(inverse == i) for i in range(len(ids))]))
+    if len(prepared) < 2:
+        raise ValueError("need at least two categories")
+    rng = np.random.default_rng(seed)
+    estimate = float(np.mean([statistic(**a) for a, _ in prepared]))
+    stats = []
+    for _ in range(n_boot):
+        values = []
+        for c in rng.integers(0, len(prepared), len(prepared)):
+            arrays, members = prepared[c]
+            idx = np.concatenate([members[i] for i in rng.integers(0, len(members), len(members))])
+            with _quiet():
+                values.append(statistic(**{k: v[idx] for k, v in arrays.items()}))
+        stats.append(np.mean(values))
+    low, high, dropped = _percentile_interval(stats, level)
+    return dict(estimate=estimate, low=low, high=high, n_categories=len(prepared), n_boot=n_boot,
+                dropped_resamples=dropped, level=level)
 
 
 def holm(p_values) -> np.ndarray:
