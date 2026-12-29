@@ -147,3 +147,4 @@ Defect: `verify_datasets.py mvtec_ad` on a copy with only bottle, carpet and haz
 | M2AD | user | `python experiments/verify_datasets.py m2ad` | no root configured (not downloaded; not allowed on C:) | NOT RUN |
 | Frozen protocols and main unchanged | user | `git diff protocol-v2.1-frozen HEAD` and `protocol-v2.2-frozen HEAD` on the protocol files; `git rev-parse main` | no difference; main still `733f2c4` | PASS |
 | Gate not run | user | — | `reproduce_patchcore.py` not invoked; `results/reproduction/gate.json` unchanged (NOT RUN) | NOT RUN (by instruction) |
+| CI green on GitHub, readiness fix commit `0c44d6d` | 07 | GitHub Actions `verify.yml`, [run 52558304485](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52558304485) | run success, 15:58:56–16:01:45 UTC | PASS |
