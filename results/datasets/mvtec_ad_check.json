@@ -1,0 +1,7 @@
+{
+  "dataset": "MVTec AD",
+  "root_env": "MVTEC_AD_ROOT",
+  "root": "C:\\datasets\\LightShift-PatchCore\\MVTec-AD",
+  "status": "NOT RUN",
+  "reason": "dataset unavailable: C:\\datasets\\LightShift-PatchCore\\MVTec-AD not found (set MVTEC_AD_ROOT or pass --root)"
+}

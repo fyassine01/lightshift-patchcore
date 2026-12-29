@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import shutil
 import tempfile
 import tomllib
 import unittest
@@ -90,6 +91,140 @@ class DatasetConfigTests(unittest.TestCase):
         self.assertEqual(len(summary["illuminations"]), 10)
 
 
+ALL_MVTEC = ["bottle", "cable", "capsule", "carpet", "grid", "hazelnut", "leather", "metal_nut",
+             "pill", "screw", "tile", "toothbrush", "transistor", "wood", "zipper"]
+
+
+def fake_mvtec_category(root, category, defect="crack"):
+    base = Path(root) / category
+    touch(base / "train/good/000.png")
+    touch(base / "test/good/000.png")
+    touch(base / f"test/{defect}/000.png")
+    touch(base / f"ground_truth/{defect}/000_mask.png")
+    return base
+
+
+class ReadinessTests(unittest.TestCase):
+    """verify_datasets status: FULL_PASS, GATE_PASS, PARTIAL, FAIL, NOT RUN."""
+
+    def setUp(self):
+        with open(ROOT / "configs" / "datasets.toml", "rb") as handle:
+            self.config = tomllib.load(handle)["mvtec_ad"]
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "MVTec-AD"
+        self.root.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def status(self, report=False):
+        out = vd.check_dataset("mvtec_ad", self.root, self.config)
+        return out if report else out["status"]
+
+    def test_unavailable_root_is_not_run(self):
+        self.assertEqual(vd.check_dataset("mvtec_ad", self.root / "absent", self.config)["status"], "NOT RUN")
+        self.assertEqual(self.status(), "NOT RUN")  # root exists, no category
+        report = vd.check_dataset("mvtec_ad", None, self.config)  # no root configured
+        self.assertEqual(report["status"], "NOT RUN")
+        self.assertIn("no root configured", report["reason"])
+
+    def test_subset_without_gate_categories_is_partial(self):
+        # the case that wrongly gave PASS: bottle, carpet, hazelnut only
+        for c in ("bottle", "carpet", "hazelnut"):
+            fake_mvtec_category(self.root, c)
+        report = self.status(report=True)
+        self.assertEqual(report["status"], "PARTIAL")
+        self.assertEqual(report["gate_categories"], {"screw": "MISSING", "pill": "MISSING", "capsule": "MISSING"})
+
+    def test_two_of_three_gate_categories_is_partial(self):
+        for c in ("screw", "pill"):
+            fake_mvtec_category(self.root, c)
+        self.assertEqual(self.status(), "PARTIAL")
+
+    def test_three_gate_categories_is_gate_pass(self):
+        for c in ("screw", "pill", "capsule", "bottle"):
+            fake_mvtec_category(self.root, c)
+        report = self.status(report=True)
+        self.assertEqual(report["status"], "GATE_PASS")
+        self.assertEqual(set(report["gate_categories"].values()), {"valid"})
+
+    def test_all_categories_are_full_pass_only_with_the_paper_totals(self):
+        for c in ALL_MVTEC:
+            fake_mvtec_category(self.root, c)
+        out, problems = vd.verify_mvtec(self.root, self.config, totals=None)
+        self.assertEqual(vd.readiness(out["present"], out["missing"], problems, ["screw", "pill", "capsule"]), "FULL_PASS")
+        out, problems = vd.verify_mvtec(self.root, self.config, totals=(45, 30))  # 15 x (1 train + 2 test)
+        self.assertEqual(problems, [])
+        self.assertEqual(vd.readiness(out["present"], out["missing"], problems), "FULL_PASS")
+        # the real check uses the paper totals 5,354 / 1,725: fake data does not match them
+        self.assertEqual(self.status(), "FAIL")
+
+    def test_corrupt_gate_category_fails(self):
+        for c in ("screw", "pill", "capsule"):
+            fake_mvtec_category(self.root, c)
+        (self.root / "pill/ground_truth/crack/000_mask.png").unlink()
+        report = self.status(report=True)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertEqual(report["gate_categories"]["pill"], "invalid")
+
+    def test_corrupt_non_gate_category_fails(self):
+        for c in ("screw", "pill", "capsule", "bottle"):
+            fake_mvtec_category(self.root, c)
+        (self.root / "bottle/train/good/000.png").unlink()
+        self.assertEqual(self.status(), "FAIL")
+
+    def test_empty_folders_fail(self):
+        for c in ("screw", "pill", "capsule"):
+            fake_mvtec_category(self.root, c)
+        (self.root / "capsule/test/scratch").mkdir()
+        self.assertEqual(self.status(), "FAIL")
+        (self.root / "capsule/test/scratch").rmdir()
+        (self.root / "screw/test/good/000.png").unlink()
+        self.assertEqual(self.status(), "FAIL")
+
+    def test_category_without_defect_type_fails(self):
+        for c in ("screw", "pill", "capsule"):
+            fake_mvtec_category(self.root, c)
+        shutil.rmtree(self.root / "pill/test/crack")
+        shutil.rmtree(self.root / "pill/ground_truth")
+        report = self.status(report=True)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertEqual(report["gate_categories"]["pill"], "invalid")
+
+    def test_exit_codes(self):
+        import io
+        from contextlib import redirect_stdout
+        for c in ("bottle", "carpet", "hazelnut"):
+            fake_mvtec_category(self.root, c)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(vd.main(["mvtec_ad", "--root", str(self.root)]), 0)  # PARTIAL
+            (self.root / "bottle/ground_truth/crack/000_mask.png").unlink()
+            self.assertEqual(vd.main(["mvtec_ad", "--root", str(self.root)]), 1)  # FAIL
+
+    def test_visa_partial_full_and_not_run(self):
+        visa = Path(self.tmp.name) / "visa"
+        rows = [("candle", "train", "normal", "candle/Data/Images/Normal/0000.JPG", ""),
+                ("cashew", "train", "normal", "cashew/Data/Images/Normal/0000.JPG", "")]
+        split = visa / "split_csv/1cls.csv"
+        split.parent.mkdir(parents=True)
+        with open(split, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["object", "split", "label", "image", "mask"])
+            writer.writerows(rows)
+        config = {"name": "VisA", "root_env": "VISA_ROOT", "split_csv": "split_csv/1cls.csv",
+                  "split_csv_sha256": hashlib.sha256(split.read_bytes()).hexdigest(),
+                  "counts": {"candle": [1, 0, 0], "cashew": [1, 0, 0]}}
+        touch(visa / rows[0][3])
+        self.assertEqual(vd.check_dataset("visa", visa, config)["status"], "PARTIAL")  # cashew absent
+        touch(visa / rows[1][3])
+        self.assertEqual(vd.check_dataset("visa", visa, config)["status"], "FULL_PASS")
+        (visa / rows[1][3]).unlink()  # cashew folder present, its image missing
+        self.assertEqual(vd.check_dataset("visa", visa, config)["status"], "FAIL")
+        empty = Path(self.tmp.name) / "visa_empty"
+        empty.mkdir()
+        self.assertEqual(vd.check_dataset("visa", empty, config)["status"], "NOT RUN")
+
+
 class VerifierTests(unittest.TestCase):
     def test_mvtec_structure(self):
         config = {"categories": ["screw"]}
@@ -101,6 +236,7 @@ class VerifierTests(unittest.TestCase):
             touch(base / "ground_truth/thread/000_mask.png")
             out, problems = vd.verify_mvtec(tmp, config)
             self.assertEqual(problems, [])
+            self.assertTrue(out["categories"]["screw"]["valid"])
             self.assertEqual((out["categories"]["screw"]["train_good"], out["categories"]["screw"]["test_defective"]), (1, 1))
             (base / "ground_truth/thread/000_mask.png").unlink()
             _, problems = vd.verify_mvtec(tmp, config)
@@ -125,6 +261,7 @@ class VerifierTests(unittest.TestCase):
                       "split_csv_sha256": hashlib.sha256(split.read_bytes()).hexdigest()}
             out, problems = vd.verify_visa(tmp, config)
             self.assertEqual(problems, [])
+            self.assertEqual(vd.readiness(out["present"], out["missing"], problems), "FULL_PASS")
             (Path(tmp) / rows[2][4]).unlink()
             config["split_csv_sha256"] = "0" * 64
             _, problems = vd.verify_visa(tmp, config)
@@ -144,6 +281,10 @@ class VerifierTests(unittest.TestCase):
             self.assertEqual(out["present"], ["Bird"])
             self.assertEqual(out["categories"]["Car"], {"status": "MISSING"})
             self.assertEqual(problems, ["Bird: 0 images and 1 masks missing"])
+            self.assertEqual(vd.readiness(out["present"], out["missing"], problems), "FAIL")
+            touch(Path(tmp) / bad["mask_path"])
+            out, problems = vd.verify_m2ad(tmp, config)
+            self.assertEqual(vd.readiness(out["present"], out["missing"], problems), "PARTIAL")
 
     def test_no_root_is_not_run(self):
         import io
@@ -315,6 +456,14 @@ class ReproductionRunnerTests(unittest.TestCase):
             (root / cat).rename(root / "screw")
             out = Path(tmp) / "out"
             gate = rp.drive(root, ["screw"], 0, False, out, True)
+            self.assertEqual(gate["dataset_readiness"]["status"], "PARTIAL")  # pill, capsule missing
+            self.assertEqual(gate["categories"]["screw"]["status"], "NOT RUN")
+            self.assertFalse((out / "screw" / "scores.csv").exists())
+            import shutil
+            for c in ("pill", "capsule"):
+                shutil.copytree(root / "screw", root / c)
+            gate = rp.drive(root, ["screw"], 0, False, out, True)
+            self.assertEqual(gate["dataset_readiness"]["status"], "GATE_PASS")
             self.assertEqual(gate["verdict"]["status"], "NOT RUN")
             self.assertIn("random weights", gate["verdict"]["note"])
             with open(out / "screw" / "scores.csv", encoding="utf-8") as handle:

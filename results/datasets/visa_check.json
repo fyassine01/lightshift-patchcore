@@ -66,6 +66,21 @@
     ]
   },
   "missing_files": 0,
+  "present": [
+    "candle",
+    "capsules",
+    "cashew",
+    "chewinggum",
+    "fryum",
+    "macaroni1",
+    "macaroni2",
+    "pcb1",
+    "pcb2",
+    "pcb3",
+    "pcb4",
+    "pipe_fryum"
+  ],
+  "missing": [],
   "problems": [],
-  "status": "PASS"
+  "status": "FULL_PASS"
 }

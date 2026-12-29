@@ -2,7 +2,7 @@
 
 Updated at the end of each milestone. PASS = the command was run and gave the evidence shown. FAIL = run, did not meet the requirement. NOT RUN = not executed yet; no result is claimed.
 
-Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **110 tests, 108 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). Earlier: 106 at `be70117`, 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
+Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **121 tests, 119 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). Earlier: 110 at `9cfb034`, 106 at `be70117`, 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
 
 ## Milestone 0: audit
 
@@ -97,7 +97,7 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | M2AD official training split | user (M2 prep) | same | 60 % of normal specimens to train (30 per category, Dice 29); train/test disjoint by specimen; train normal only. Metadata: 998 specimens, 119,760 images vs 999 / 119,880 in the paper (Dice `033` absent; Holder 49 defective) | PASS (gap recorded) |
 | VisA official split | user (M2 prep) | count of `split_csv/1cls.csv` (SHA-256 `a48557e6…2995`); `test_visa_counts_add_up_to_the_split_csv_totals` | 8,659 / 962 / 1,200; per-object counts in `configs/datasets.toml` | PASS |
 | MVTec AD official split | user (M2 prep) | reference `MVTecDataset` code | folder split (train/good, test/<type>, ground_truth). Per-category counts: no primary source readable today | NOT VERIFIED |
-| Dataset verifier | user (M2 prep) | `experiments/verify_datasets.py`; `VerifierTests` (4) | fake MVTec, VisA and M2AD folders: missing masks, missing files and a wrong split hash are reported; no root → NOT RUN | PASS |
+| Dataset verifier | user (M2 prep) | `experiments/verify_datasets.py`; `VerifierTests` (4) | fake MVTec, VisA and M2AD folders: missing masks, missing files and a wrong split hash are reported; no root → NOT RUN. **Superseded**: this verifier said PASS for a copy missing 12 of 15 MVTec categories (see the dataset-readiness section) | PASS, with a defect fixed later |
 | Datasets present on this machine | — | `verify_datasets.py` for mvtec_ad, visa and m2ad | see the VisA row of the review section; MVTec AD and M2AD not downloaded | NOT RUN (MVTec AD, M2AD) |
 | CI green on GitHub, commit `7442aaf` (milestone 2 preparation) | 07 | GitHub Actions `verify.yml`, [run 52545276940](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52545276940) | job `test` success, 14:49:28–14:51:38 UTC; all 6 steps success | PASS |
 
@@ -128,3 +128,22 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | Authors contacted for detectability files | review 3 | [M2AD_AUTHOR_REQUEST.md](M2AD_AUTHOR_REQUEST.md) | draft written; sending is for the team | NOT RUN |
 | CPU gate on screw, pill, capsule | review | `python experiments/reproduce_patchcore.py` | MVTec AD not at the approved path | NOT RUN |
 | CI green on GitHub, v2.2 freeze commit `9cfb034` | 07 | GitHub Actions `verify.yml`, [run 52552307142](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52552307142) | job `test` success, 15:26:59–15:29:42 UTC; all 6 steps success | PASS |
+
+## Dataset readiness (verifier status fix, no gate run)
+
+Defect: `verify_datasets.py mvtec_ad` on a copy with only bottle, carpet and hazelnut said **PASS**. Cause: (1) a missing category was never counted as a problem; (2) the status was just "FAIL if any problem, else PASS"; (3) the totals check ran only when all 15 categories were present, so it was skipped. Fix: five statuses, decided by `readiness()` in the verifier, and the gate runner now requires FULL_PASS or GATE_PASS.
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| FULL_PASS: complete dataset validated | user | `ReadinessTests`; `VerifierTests` | fake MVTec with all 15 categories → FULL_PASS when its own totals are checked (45 / 30), FAIL against the paper totals 5,354 / 1,725; fake VisA with every object of its split CSV → FULL_PASS | PASS |
+| GATE_PASS: screw, pill and capsule each validated, others missing | user | `ReadinessTests` | fake MVTec with screw, pill, capsule and bottle → GATE_PASS; `gate_categories` all valid | PASS |
+| PARTIAL: valid subset, required categories missing | user | `ReadinessTests` | bottle, carpet, hazelnut only → PARTIAL (was PASS before the fix), gate categories MISSING; screw and pill only → PARTIAL; VisA with one split object absent → PARTIAL | PASS |
+| FAIL: corrupt or inconsistent dataset | user | `ReadinessTests`; `VerifierTests` | missing mask (gate category marked invalid), empty train/good in a non-gate category, empty test/good, empty defect folder, no defect type, VisA image listed but missing, wrong split hash → FAIL; exit code 1 only on FAIL | PASS |
+| NOT RUN: dataset unavailable | user | `ReadinessTests` | no root configured, root missing, MVTec root with no category, VisA root with no split CSV → NOT RUN | PASS |
+| Gate runner refuses unready data | user | `ReproductionRunnerTests` | screw only → every category NOT RUN, reason "dataset readiness PARTIAL"; after adding pill and capsule → GATE_PASS and the run proceeds (random weights, fake data) | PASS |
+| MVTec AD at the approved path | user | `python experiments/verify_datasets.py mvtec_ad` | `C:\datasets\LightShift-PatchCore\MVTec-AD` not found — [mvtec_ad_check.json](../results/datasets/mvtec_ad_check.json) | NOT RUN |
+| Copy in another project (bottle, carpet, hazelnut) | user | same, with `--root` | PARTIAL; screw, pill, capsule MISSING. Not used, by instruction; no report kept | PARTIAL (not used) |
+| VisA at the approved path | user | `python experiments/verify_datasets.py visa` | FULL_PASS, 0 missing files, no problems — [visa_check.json](../results/datasets/visa_check.json) | PASS (FULL_PASS) |
+| M2AD | user | `python experiments/verify_datasets.py m2ad` | no root configured (not downloaded; not allowed on C:) | NOT RUN |
+| Frozen protocols and main unchanged | user | `git diff protocol-v2.1-frozen HEAD` and `protocol-v2.2-frozen HEAD` on the protocol files; `git rev-parse main` | no difference; main still `733f2c4` | PASS |
+| Gate not run | user | — | `reproduce_patchcore.py` not invoked; `results/reproduction/gate.json` unchanged (NOT RUN) | NOT RUN (by instruction) |

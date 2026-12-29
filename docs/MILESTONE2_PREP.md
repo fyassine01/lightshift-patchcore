@@ -100,7 +100,7 @@ Command: `python experiments/reproduce_patchcore.py` (root from `MVTEC_AD_ROOT`,
 
 ## 5. Datasets
 
-Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datasets.toml](../configs/datasets.toml)). Check a copy with `python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>`. Status: VisA **PASS**; MVTec AD and M2AD **NOT RUN** (not downloaded).
+Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datasets.toml](../configs/datasets.toml)). Check a copy with `python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>`. Statuses: FULL_PASS (complete dataset), GATE_PASS (MVTec screw, pill and capsule each valid), PARTIAL (valid subset, required categories missing), FAIL (corrupt or inconsistent), NOT RUN (unavailable). The gate runner runs only on FULL_PASS or GATE_PASS. Today: VisA **FULL_PASS**; MVTec AD **NOT RUN** (not at the approved path); M2AD **NOT RUN** (not downloaded). An earlier version said PASS for a partial copy; see VERIFICATION.md, "Dataset readiness".
 
 ### 5.1 MVTec AD (gate)
 
@@ -113,7 +113,7 @@ Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datas
 
 Verified from `split_csv/1cls.csv` (SHA-256 `a48557e6…2995`): 10,821 rows; train 8,659 normal; test 962 normal and 1,200 anomalous; per-object counts in `configs/datasets.toml`. CC BY 4.0.
 
-**Downloaded and verified** (29 December 2026) at `C:\datasets\LightShift-PatchCore\VisA` (outside Git): archive `VisA_20220922.tar`, 1,929,840,640 bytes (equal to the server's size), SHA-256 `2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362` (no published hash to compare with); 12,122 entries, none with an absolute or `..` path. `python experiments/verify_datasets.py visa`: **PASS**. The archive's own `split_csv/1cls.csv` has the same SHA-256 as the GitHub copy, all files it lists exist, and the 12 per-object counts match ([visa_check.json](../results/datasets/visa_check.json)). The archive is kept in `VisA\_archive\`; C: has 18.4 GB free after extraction.
+**Downloaded and verified** (29 December 2026) at `C:\datasets\LightShift-PatchCore\VisA` (outside Git): archive `VisA_20220922.tar`, 1,929,840,640 bytes (equal to the server's size), SHA-256 `2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362` (no published hash to compare with); 12,122 entries, none with an absolute or `..` path. `python experiments/verify_datasets.py visa`: **FULL_PASS**. The archive's own `split_csv/1cls.csv` has the same SHA-256 as the GitHub copy, all files it lists exist, and the 12 per-object counts match ([visa_check.json](../results/datasets/visa_check.json)). The archive is kept in `VisA\_archive\`; C: has 18.4 GB free after extraction.
 
 ### 5.3 M2AD: naming and official split (verified from the official metadata)
 
@@ -141,10 +141,11 @@ Facts that matter for our single-view cross-illumination protocol:
 |---|---|---|
 | Reference equivalence | `experiments/check_patchcore_reference.py` | PASS (section 3.1) |
 | M2AD metadata | `experiments/inspect_m2ad_metadata.py` | all name, field and split checks true |
-| Unit tests | `python -m unittest discover -s tests -t .` | 106 tests: 104 pass, 2 skipped (MVTec data; reference clone). With the clone, the equivalence test passes too |
+| Unit tests | `python -m unittest discover -s tests -t .` | 121 tests: 119 pass, 2 skipped (MVTec data; reference clone). With the clone, the equivalence test passes too |
 | Paper targets | `pdftotext -raw` on the v2 PDF | Table S1 1 % row read |
 | M2AD zip listings | `experiments/list_m2ad_archives.py` | 10 archives, 3–4 range requests each: listings equal the metadata |
-| Gate runner | `experiments/reproduce_patchcore.py` | NOT RUN: MVTec AD not downloaded |
+| Gate runner | `experiments/reproduce_patchcore.py` | NOT RUN: MVTec AD not at the approved path |
+| Dataset readiness | `experiments/verify_datasets.py` | VisA FULL_PASS; MVTec AD NOT RUN; M2AD NOT RUN |
 
 ## 7. NOT RUN
 

@@ -16,8 +16,9 @@ decides the gate. Pixel AUROC and AU-PRO@0.30 are secondary: masks are
 resized like the images and a pixel counts as defective only when its value
 is 1 after resizing (int cast), as in the reference metrics code.
 
-If the dataset root does not exist, nothing is run and every category is
-NOT RUN. --random-weights is for tests only: such a run never gives a
+Nothing is run unless the dataset readiness (experiments/verify_datasets.py)
+is FULL_PASS or GATE_PASS; otherwise every category is NOT RUN and the
+readiness report is stored in gate.json. --random-weights is for tests only: such a run never gives a
 gate verdict.
 """
 import argparse
@@ -39,7 +40,8 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from experiments.verify_datasets import DATASETS_TOML, dataset_root, verify_mvtec  # noqa: E402
+from experiments.verify_datasets import (DATASETS_TOML, FULL_PASS, GATE_PASS, check_dataset,  # noqa: E402
+                                         dataset_root)
 from lightshift import patchcore as pc  # noqa: E402
 from lightshift.metrics import au_pro, auroc, pixel_auroc  # noqa: E402
 from lightshift.reproduction import gate_verdict, load_reproduction  # noqa: E402
@@ -183,18 +185,16 @@ def drive(root, categories, seed, pretrained, out_dir, allow_dirty):
     import tomllib
     with open(DATASETS_TOML, "rb") as handle:
         dataset_config = tomllib.load(handle)["mvtec_ad"]
-    if root is None or not Path(root).is_dir():
+    readiness = check_dataset("mvtec_ad", root, dataset_config)
+    gate["dataset_readiness"] = {k: readiness.get(k) for k in
+                                 ("status", "reason", "present", "missing", "problems", "gate_categories")}
+    if readiness["status"] not in (FULL_PASS, GATE_PASS):
         for c in categories:
-            gate["categories"][c] = {"status": "NOT RUN", "reason": f"dataset root not found: {root}"}
+            gate["categories"][c] = {"status": "NOT RUN", "reason": f"dataset readiness {readiness['status']}"}
     else:
-        structure, problems = verify_mvtec(root, dict(dataset_config, categories=categories))
-        gate["structure_problems"] = problems
         if git.get("dirty") and not allow_dirty:
             raise SystemExit("working tree has uncommitted changes: commit first, or pass --allow-dirty (recorded)")
         for c in categories:
-            if structure["categories"][c].get("status") == "MISSING" or any(p.startswith(f"{c}:") for p in problems):
-                gate["categories"][c] = {"status": "NOT RUN", "reason": "category missing or incomplete"}
-                continue
             args = [sys.executable, str(Path(__file__).resolve()), "--worker", c, "--root", str(root),
                     "--seed", str(seed), "--out-dir", str(out_dir)]
             if not pretrained:
