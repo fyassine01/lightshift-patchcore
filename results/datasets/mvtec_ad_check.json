@@ -2,6 +2,290 @@
   "dataset": "MVTec AD",
   "root_env": "MVTEC_AD_ROOT",
   "root": "C:\\datasets\\LightShift-PatchCore\\MVTec-AD",
-  "status": "NOT RUN",
-  "reason": "dataset unavailable: C:\\datasets\\LightShift-PatchCore\\MVTec-AD not found (set MVTEC_AD_ROOT or pass --root)"
+  "categories": {
+    "bottle": {
+      "train_good": 209,
+      "test": {
+        "broken_large": 20,
+        "broken_small": 22,
+        "contamination": 21,
+        "good": 20
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 20,
+      "test_defective": 63,
+      "defect_types": 3,
+      "valid": true
+    },
+    "cable": {
+      "train_good": 224,
+      "test": {
+        "bent_wire": 13,
+        "cable_swap": 12,
+        "combined": 11,
+        "cut_inner_insulation": 14,
+        "cut_outer_insulation": 10,
+        "good": 58,
+        "missing_cable": 12,
+        "missing_wire": 10,
+        "poke_insulation": 10
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 58,
+      "test_defective": 92,
+      "defect_types": 8,
+      "valid": true
+    },
+    "capsule": {
+      "train_good": 219,
+      "test": {
+        "crack": 23,
+        "faulty_imprint": 22,
+        "good": 23,
+        "poke": 21,
+        "scratch": 23,
+        "squeeze": 20
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 23,
+      "test_defective": 109,
+      "defect_types": 5,
+      "valid": true
+    },
+    "carpet": {
+      "train_good": 280,
+      "test": {
+        "color": 19,
+        "cut": 17,
+        "good": 28,
+        "hole": 17,
+        "metal_contamination": 17,
+        "thread": 19
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 28,
+      "test_defective": 89,
+      "defect_types": 5,
+      "valid": true
+    },
+    "grid": {
+      "train_good": 264,
+      "test": {
+        "bent": 12,
+        "broken": 12,
+        "glue": 11,
+        "good": 21,
+        "metal_contamination": 11,
+        "thread": 11
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 21,
+      "test_defective": 57,
+      "defect_types": 5,
+      "valid": true
+    },
+    "hazelnut": {
+      "train_good": 391,
+      "test": {
+        "crack": 18,
+        "cut": 17,
+        "good": 40,
+        "hole": 18,
+        "print": 17
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 40,
+      "test_defective": 70,
+      "defect_types": 4,
+      "valid": true
+    },
+    "leather": {
+      "train_good": 245,
+      "test": {
+        "color": 19,
+        "cut": 19,
+        "fold": 17,
+        "glue": 19,
+        "good": 32,
+        "poke": 18
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 32,
+      "test_defective": 92,
+      "defect_types": 5,
+      "valid": true
+    },
+    "metal_nut": {
+      "train_good": 220,
+      "test": {
+        "bent": 25,
+        "color": 22,
+        "flip": 23,
+        "good": 22,
+        "scratch": 23
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 22,
+      "test_defective": 93,
+      "defect_types": 4,
+      "valid": true
+    },
+    "pill": {
+      "train_good": 267,
+      "test": {
+        "color": 25,
+        "combined": 17,
+        "contamination": 21,
+        "crack": 26,
+        "faulty_imprint": 19,
+        "good": 26,
+        "pill_type": 9,
+        "scratch": 24
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 26,
+      "test_defective": 141,
+      "defect_types": 7,
+      "valid": true
+    },
+    "screw": {
+      "train_good": 320,
+      "test": {
+        "good": 41,
+        "manipulated_front": 24,
+        "scratch_head": 24,
+        "scratch_neck": 25,
+        "thread_side": 23,
+        "thread_top": 23
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 41,
+      "test_defective": 119,
+      "defect_types": 5,
+      "valid": true
+    },
+    "tile": {
+      "train_good": 230,
+      "test": {
+        "crack": 17,
+        "glue_strip": 18,
+        "good": 33,
+        "gray_stroke": 16,
+        "oil": 18,
+        "rough": 15
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 33,
+      "test_defective": 84,
+      "defect_types": 5,
+      "valid": true
+    },
+    "toothbrush": {
+      "train_good": 60,
+      "test": {
+        "defective": 30,
+        "good": 12
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 12,
+      "test_defective": 30,
+      "defect_types": 1,
+      "valid": true
+    },
+    "transistor": {
+      "train_good": 213,
+      "test": {
+        "bent_lead": 10,
+        "cut_lead": 10,
+        "damaged_case": 10,
+        "good": 60,
+        "misplaced": 10
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 60,
+      "test_defective": 40,
+      "defect_types": 4,
+      "valid": true
+    },
+    "wood": {
+      "train_good": 247,
+      "test": {
+        "color": 8,
+        "combined": 11,
+        "good": 19,
+        "hole": 10,
+        "liquid": 10,
+        "scratch": 21
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 19,
+      "test_defective": 60,
+      "defect_types": 5,
+      "valid": true
+    },
+    "zipper": {
+      "train_good": 240,
+      "test": {
+        "broken_teeth": 19,
+        "combined": 16,
+        "fabric_border": 17,
+        "fabric_interior": 16,
+        "good": 32,
+        "rough": 17,
+        "split_teeth": 18,
+        "squeezed_teeth": 16
+      },
+      "masks_missing": 0,
+      "masks_extra": 0,
+      "test_good": 32,
+      "test_defective": 119,
+      "defect_types": 7,
+      "valid": true
+    }
+  },
+  "present": [
+    "bottle",
+    "cable",
+    "capsule",
+    "carpet",
+    "grid",
+    "hazelnut",
+    "leather",
+    "metal_nut",
+    "pill",
+    "screw",
+    "tile",
+    "toothbrush",
+    "transistor",
+    "wood",
+    "zipper"
+  ],
+  "missing": [],
+  "totals": {
+    "images": 5354,
+    "test": 1725,
+    "paper_images": 5354,
+    "paper_test": 1725
+  },
+  "problems": [],
+  "status": "FULL_PASS",
+  "gate_categories": {
+    "screw": "valid",
+    "pill": "valid",
+    "capsule": "valid"
+  }
 }
