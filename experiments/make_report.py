@@ -254,7 +254,7 @@ def report(destination=REPORT_PDF):
             f,
             [0.085, 0.36, 0.83, 0.30],
             ["À 60 % · méthode", "AUROC", "F1", "Fausses alertes", "Défauts manqués"],
-            [[r["method"], fr(r["auroc"]), fr(r["f1"]), r["fp"], r["fn"]] for r in rec + [ot]],
+            [[r["method"] + (" (diag.)" if r["method"].startswith("B1") else ""), fr(r["auroc"]), fr(r["f1"]), r["fp"], r["fn"]] for r in rec + [ot]],
             [0.35, 0.15, 0.13, 0.2, 0.17],
         )
         heading(f, 0.305, "Ce qui varie dans le banc compact")
@@ -265,8 +265,8 @@ def report(destination=REPORT_PDF):
         )
         paragraph(
             f,
-            0.115,
-            "Les chiffres de ce banc et du pilote intégral ont des échelles différentes. Les écarts entre méthodes se lisent à l’intérieur de chaque protocole.",
+            0.15,
+            "Les chiffres de ce banc et du pilote intégral ont des échelles différentes. Les écarts entre méthodes se lisent à l’intérieur de chaque protocole. B1 (diag.) : banque contenant la famille testée, affirmation retirée.",
         )
         close(pdf, f)
 

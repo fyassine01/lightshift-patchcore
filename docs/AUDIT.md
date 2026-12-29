@@ -84,3 +84,16 @@ Legend: ✅ done and matches the spec · ⚠️ done, but differs from the spec 
 2. **Hardware.** This machine has CPU only. Chunk 09: PatchCore at 1 % coreset is feasible on CPU (~3 h per full pass); RD and ADShift need a GPU (Kaggle).
 3. **Main comparison**, to fix before any run (chunk 05). Proposal: best correction/calibration split vs "all n images to calibration (B3 only)", at α = 10 %, on M2AD.
 4. **Pushing to GitHub**: commits stay local until you say so.
+
+## 7. Status after milestone 1 (branch `milestone-1-base`)
+
+| Finding | Status | Where |
+|---|---|---|
+| W1 B1 circularity | **Claim withdrawn** in README, AVANCEMENT and report p. 6 (rows marked "diag."). Code rule added: `shifts.check_unseen` refuses a bank that contains the tested family. B1 itself is re-run at milestone 4. | `src/lightshift/shifts.py`, `tests/test_shifts.py` |
+| W2 `cutoff()` returns inf | **Fixed for new code:** `conformal.conformal_threshold` raises `InsufficientCalibrationError` (carries n, α, minimum). `cutoff()` is kept, marked legacy, only to recompute archived v1 results. | `src/lightshift/conformal.py`, `src/lightshift/calibration.py` |
+| W5 F1 as headline | Protocol fixed: FPR and recall primary (docs/PROTOCOL.md, P9). README tables are rewritten when v2 results exist. | `docs/PROTOCOL.md` |
+| W6 α = 5 %, one draw | Protocol fixed: α = 10 %, 200 draws, ≥ 9 calibration images; `conformal.calibration_draws`. | `configs/protocol.toml` |
+| W7 bootstrap over images | `metrics.bootstrap_ci` resamples the given units (categories). | `src/lightshift/metrics.py` |
+| W9 temperature on greyscale | Refused by `shifts.apply_shift`. | `src/lightshift/shifts.py` |
+| W10 brightness only | `shifts.apply_shift` handles every family; the feature pipeline is rewritten at milestone 2. | |
+| W3, W4, W8, W11–W15 | Open: milestones 2, 4, 5, 6. | |

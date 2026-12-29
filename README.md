@@ -18,7 +18,7 @@ Le système estime un score d’anomalie par image et une carte de distances par
 | Localisation | AUROC pixel et AU-PRO jusqu’à FPR 0,30 sur les 3 catégories, 4 éclairages, graine 42 ; cartes source et alignée |
 | Robustesse | Bootstrap apparié, test exact de McNemar et correction de Holm ; transfert de seuil entre éclairages |
 | Ablations complémentaires | Banc compact bottle, 5 familles photométriques à 3 sévérités, flou, perspective, budgets de banque, couches, tailles cibles, B2 par canal, par instance et CORAL |
-| Comparaisons | Banque augmentée B1 à budget égal, modèle gaussien local de type PaDiM et adaptation locale par transport optimal d’après Liao et al. |
+| Comparaisons | Banque augmentée B1 à budget égal (diagnostic seulement : banque contenant la famille testée, voir ci-dessous), modèle gaussien local de type PaDiM et adaptation locale par transport optimal d’après Liao et al. |
 | Démonstration | Application web locale, deux cartes, historique des scores, profils de luminosité, API FastAPI et calibration réelle testée |
 | Reproductibilité | Modèle de démonstration, journal MLflow, tests locaux, configuration CI et recette Docker |
 
@@ -32,7 +32,7 @@ Le tableau donne la moyenne du F1 **sur trois graines**, ainsi que l’AU-PRO à
 | grid | 0,853 | 0,273 | 0,795 | 0,664 |
 | transistor | 0,890 | 0,927 | 0,927 | 0,932 |
 
-**B1 à mémoire égale.** Sur le banc compact à 60 % de luminosité, la référence obtient un F1 de 0,863 et B1 un F1 de 0,967, avec 56 vecteurs dans les deux banques. Ce banc porte sur 64 patchs et 96 canaux par image. Les résultats du pilote intégral (784 patchs, 1 536 canaux) sont présentés séparément.
+**B1 : affirmation de robustesse retirée (29 décembre 2026).** La banque B1 « mixte » du banc compact contient les cinq familles de décalage au niveau 2, y compris la luminosité à 60 % sur laquelle elle est testée ([`compact_study.py`](experiments/compact_study.py), lignes 65 à 72). Le F1 de 0,967 contre 0,863 pour la référence mesure donc la mémoire de la banque, pas sa robustesse à un éclairage nouveau. Ces chiffres restent dans `results/compact/metrics.csv` comme **résultat diagnostique uniquement**. B1 sera réévalué avec une famille de décalage absente de sa banque (« toutes sauf une », [docs/PROTOCOL.md](docs/PROTOCOL.md)). Voir [docs/AUDIT.md](docs/AUDIT.md), point W1.
 
 **Sensibilité sur les grilles.** Avec un lot B3 fixe, cinq tirages B2 donnent de 0 à 36 défauts détectés sur 57 à 60 %. À B2 fixe, 99,85 % des lots B3 donnent un F1 inférieur à la référence dans l’étude exhaustive sur la réserve de 50 normales.
 
@@ -48,7 +48,7 @@ Tous les chemins du projet sont centralisés dans [`src/lightshift/paths.py`](sr
 
 | Dossier / Fichier | Signification et contenu |
 |---|---|
-| [`src/lightshift/`](src/lightshift/) | **Package Python principal** : `paths.py` (constantes de chemins), `imaging.py` (Wide ResNet-50-2 gelé et décalages photométriques), `calibration.py` (seuil conforme B3, coreset k-Center, alignements B2/instance/CORAL), `metrics.py` (AUROC pixel et AU-PRO@0.30) et `detector.py` (détecteur PatchCore `bottle`). |
+| [`src/lightshift/`](src/lightshift/) | **Package Python principal**. Protocole v2 (jalon 1) : `conformal.py` (seuil conforme, p-valeurs, refus des échantillons trop petits, limite de tolérance, 200 tirages), `splits.py` (groupes disjoints par scène, allocations correction/calibration), `shifts.py` (décalages contrôlés, règle « toutes sauf une » pour B1), `metrics.py` (FPR, rappel, AUROC par éclairage, AU-PRO à 0,30 et 0,05, bootstrap sur les catégories, Holm), `runlog.py` (commit, configuration, graine, identifiants d’images) et `config.py` ([`configs/protocol.toml`](configs/protocol.toml), voir [docs/PROTOCOL.md](docs/PROTOCOL.md)). Version 1 : `paths.py` (constantes de chemins), `imaging.py` (Wide ResNet-50-2 gelé et décalages photométriques), `calibration.py` (seuil conforme B3, coreset k-Center, alignements B2/instance/CORAL), `metrics.py` (AUROC pixel et AU-PRO@0.30) et `detector.py` (détecteur PatchCore `bottle`). |
 | [`app/`](app/) | **Service d’inspection industrielle** : `service.py` (API REST FastAPI `/predict`, `/calibrate`, `/health`, `/metrics`, `/example`) et `static/inspection.html` (interface web côte à côte). |
 | [`experiments/`](experiments/) | **Protocoles expérimentaux reproductibles** : pilote (`evaluate_pilot.py`, `step08_calibration.py`), multi-catégories (`validate_categories.py`, `summarize_categories.py`), localisation (`pixel_benchmark.py`), sensibilité `grid` (`grid_calibration_study.py`, `grid_b2_study.py`), banc compact (`build_features.py`, `compact_study.py`, `robust_adaptation.py`, `drift_localization.py`), tests statistiques (`paired_tests.py`, `lighting_drift.py`), suivi MLflow (`track_results.py`) et génération PDF (`make_report.py`). |
 | [`notebooks/`](notebooks/) | **Exploration interactive** : [`LightShift_01.ipynb`](notebooks/LightShift_01.ipynb) retraçant les étapes 1 à 8 du pilote sur `bottle` (graine 42). |

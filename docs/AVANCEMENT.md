@@ -14,7 +14,7 @@ Le système estime un score d’anomalie par image et une carte de distances par
 | Localisation | AUROC pixel et AU-PRO jusqu’à FPR 0,30 sur les 3 catégories, 4 éclairages, graine 42 ; cartes source et alignée |
 | Robustesse | Bootstrap apparié, test exact de McNemar et correction de Holm ; transfert de seuil entre éclairages |
 | Ablations complémentaires | Banc compact bottle, 5 familles photométriques à 3 sévérités, flou, perspective, budgets de banque, couches, tailles cibles, B2 par canal, par instance et CORAL |
-| Comparaisons | Banque augmentée B1 à budget égal, modèle gaussien local de type PaDiM et adaptation locale par transport optimal d’après Liao et al. |
+| Comparaisons | Banque augmentée B1 à budget égal (diagnostic seulement : banque contenant la famille testée, voir ci-dessous), modèle gaussien local de type PaDiM et adaptation locale par transport optimal d’après Liao et al. |
 | Démonstration | Application web locale, deux cartes, historique des scores, profils de luminosité, API FastAPI et calibration réelle testée |
 | Reproductibilité | Modèle de démonstration, journal MLflow, tests locaux, configuration CI et recette Docker |
 
@@ -28,7 +28,7 @@ Le tableau donne la moyenne du F1 **sur trois graines**, ainsi que l’AU-PRO à
 | grid | 0,853 | 0,273 | 0,795 | 0,664 |
 | transistor | 0,890 | 0,927 | 0,927 | 0,932 |
 
-**B1 à mémoire égale.** Sur le banc compact à 60 % de luminosité, la référence obtient un F1 de 0,863 et B1 un F1 de 0,967, avec 56 vecteurs dans les deux banques. Ce banc porte sur 64 patchs et 96 canaux par image. Les résultats du pilote intégral (784 patchs, 1 536 canaux) sont présentés séparément.
+**B1 : affirmation de robustesse retirée (29 décembre 2026).** La banque B1 « mixte » du banc compact contient les cinq familles de décalage au niveau 2, y compris la luminosité à 60 % sur laquelle elle est testée ([`compact_study.py`](../experiments/compact_study.py), lignes 65 à 72). Le F1 de 0,967 contre 0,863 pour la référence mesure donc la mémoire de la banque, pas sa robustesse à un éclairage nouveau. Ces chiffres restent dans `results/compact/metrics.csv` comme **résultat diagnostique uniquement**. B1 sera réévalué avec une famille de décalage absente de sa banque (« toutes sauf une », [docs/PROTOCOL.md](PROTOCOL.md)). Voir [docs/AUDIT.md](AUDIT.md), point W1.
 
 **Sensibilité sur les grilles.** Avec un lot B3 fixe, cinq tirages B2 donnent de 0 à 36 défauts détectés sur 57 à 60 %. À B2 fixe, 99,85 % des lots B3 donnent un F1 inférieur à la référence dans l’étude exhaustive sur la réserve de 50 normales.
 

@@ -2,40 +2,23 @@
 import numpy as np
 import torch
 import torch.nn.functional as F
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageEnhance
 from torchvision import transforms
 from torchvision.models import Wide_ResNet50_2_Weights, wide_resnet50_2
 from torchvision.models.feature_extraction import create_feature_extractor
 
-FAMILIES = ("brightness", "gamma", "contrast", "temperature", "shade")
+from lightshift.shifts import LIGHTING_FAMILIES as FAMILIES
+from lightshift.shifts import apply_shift
 
 
 def shift(image, family, level):
+    """v1 entry point, kept for the archived scripts. New code calls lightshift.shifts.apply_shift.
+
+    The greyscale guard is disabled here only to reproduce v1 exactly; v1 used colour images.
+    """
     if level == 0:
         return image
-    if family == "brightness":
-        return ImageEnhance.Brightness(image).enhance(1 - 0.2 * level)
-    if family == "contrast":
-        return ImageEnhance.Contrast(image).enhance(1 - 0.2 * level)
-    if family == "blur":
-        return image.filter(ImageFilter.GaussianBlur(level))
-    if family == "perspective":
-        return image.transform(
-            image.size,
-            Image.Transform.PERSPECTIVE,
-            (1, 0, 0, 0, 1, 0, 0.18 * level / image.width, 0),
-            resample=Image.Resampling.BILINEAR,
-        )
-    x = np.asarray(image).astype(np.float32) / 255
-    if family == "gamma":
-        x = x ** (1 + 0.35 * level)
-    elif family == "temperature":
-        x *= np.array([1 + 0.09 * level, 1.0, 1 - 0.14 * level], dtype=np.float32)
-    elif family == "shade":
-        x *= np.linspace(1 - 0.23 * level, 1, image.width)[None, :, None]
-    else:
-        raise ValueError(family)
-    return Image.fromarray((np.clip(x, 0, 1) * 255).round().astype(np.uint8))
+    return apply_shift(image, family, level, allow_greyscale_colour=True)
 
 
 class Encoder:

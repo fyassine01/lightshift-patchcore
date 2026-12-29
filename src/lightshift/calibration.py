@@ -8,6 +8,11 @@ import torch
 
 
 def cutoff(scores, alpha=0.05):
+    """LEGACY v1 (commit 733f2c4). Kept only to recompute the archived results in results/.
+
+    Returns inf when n is too small, so the method silently flags nothing (docs/AUDIT.md, W2).
+    New code must use lightshift.conformal.conformal_threshold, which raises instead.
+    """
     if not scores or not all(map(isfinite, scores)) or not 0 < alpha < 1:
         raise ValueError("Invalid calibration scores or alpha")
     rank = ceil((len(scores) + 1) * (1 - alpha))
