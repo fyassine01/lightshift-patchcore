@@ -1,0 +1,20 @@
+start 2026-12-29 17:53:31
+INFO:__main__:Command line arguments: %USERPROFILE%\Downloads\patchCore (2)\patchCore\results\diagnostics\screw_reference\reference_run --seed 0 --log_group screw_wr50_p001 --log_project milestone2_diagnostic patch_core -b wideresnet50 -le layer2 -le layer3 --pretrain_embed_dimension 1024 --target_embed_dimension 1024 --anomaly_scorer_num_nn 1 --patchsize 3 sampler -p 0.01 approx_greedy_coreset dataset --resize 256 --imagesize 224 -d screw mvtec C:/datasets/LightShift-PatchCore/MVTec-AD
+Traceback (most recent call last):
+  File "%USERPROFILE%\Downloads\patchCore (2)\patchCore\experiments\diagnose_screw_reference.py", line 243, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "%USERPROFILE%\Downloads\patchCore (2)\patchCore\experiments\diagnose_screw_reference.py", line 156, in main
+    run_patchcore.main.main(args=cli, default_map={"gpu": []}, standalone_mode=False)
+  File "%USERPROFILE%\Downloads\patchCore (2)\patchCore\.venv\Lib\site-packages\click\core.py", line 1435, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\Downloads\patchCore (2)\patchCore\.venv\Lib\site-packages\click\core.py", line 1918, in invoke
+    cmd_name, cmd, args = self.resolve_command(ctx, args)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\Downloads\patchCore (2)\patchCore\.venv\Lib\site-packages\click\core.py", line 1960, in resolve_command
+    ctx.fail(_("No such command {name!r}.").format(name=original_cmd_name))
+  File "%USERPROFILE%\Downloads\patchCore (2)\patchCore\.venv\Lib\site-packages\click\core.py", line 753, in fail
+    raise UsageError(message, self)
+click.exceptions.UsageError: No such command '--seed'.
+exit=1 end 2026-12-29 17:53:45

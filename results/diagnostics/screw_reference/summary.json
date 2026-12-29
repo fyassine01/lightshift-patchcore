@@ -1,0 +1,93 @@
+{
+  "date_utc": "2026-12-29T18:00:20Z",
+  "purpose": "separate diagnostic; cannot change the milestone 2 gate or its PASS verdict",
+  "auroc_pct": {
+    "reference_code": 97.397,
+    "reference_recomputed_from_raw_scores": 97.397,
+    "ours_gate": 95.3064,
+    "ours_recomputed_from_gate_scores_csv": 95.3064,
+    "paper_table_s1": 96.4,
+    "reference_minus_ours": 2.0906,
+    "reference_minus_paper": 0.997
+  },
+  "score_comparison": {
+    "images": 160,
+    "same_image_ids_and_order": true,
+    "same_labels": true,
+    "max_abs_diff_sqrt_vs_ours": 3.1067835918028988,
+    "max_rel_diff_sqrt_vs_ours": 0.5729248304383678,
+    "spearman": 0.9302502050861361
+  },
+  "command": {
+    "reference_cli": "bin/run_patchcore.py --seed 0 --log_group screw_wr50_p001 --log_project milestone2_diagnostic %USERPROFILE%\\Downloads\\patchCore (2)\\patchCore\\results\\diagnostics\\screw_reference\\reference_run patch_core -b wideresnet50 -le layer2 -le layer3 --pretrain_embed_dimension 1024 --target_embed_dimension 1024 --anomaly_scorer_num_nn 1 --patchsize 3 sampler -p 0.01 approx_greedy_coreset dataset --resize 256 --imagesize 224 -d screw mvtec C:/datasets/LightShift-PatchCore/MVTec-AD",
+    "launcher": "python experiments/diagnose_screw_reference.py --reference <clone> --root C:/datasets/LightShift-PatchCore/MVTec-AD",
+    "shims": [
+      "timm placeholder: sys.modules.setdefault('timm', types.ModuleType('timm'))",
+      "click default_map={'gpu': []} -> set_torch_device([]) -> cpu",
+      "pass-through observers on PatchCore._predict_dataloader and metrics.compute_imagewise_retrieval_metrics (record only)"
+    ],
+    "cli_defaults_left_as_is": {
+      "batch_size": 2,
+      "num_workers": 8,
+      "faiss_num_workers": 8,
+      "train_val_split": 1,
+      "augment": false,
+      "preprocessing": "mean",
+      "aggregation": "mean",
+      "patchscore": "max"
+    }
+  },
+  "reference": {
+    "repository": "https://github.com/amazon-science/patchcore-inspection",
+    "commit": "fcaa92f124fb1ad74a7acf56726decd4b27cbcad",
+    "dirty": false,
+    "licence": "Apache-2.0 (LICENSE kept in the clone)"
+  },
+  "effective_settings_checked_in_code": {
+    "backbone": "models.wide_resnet50_2(pretrained=True) = torchvision IMAGENET1K_V1",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "resize": 256,
+    "center_crop": 224,
+    "coreset": "approx_greedy_coreset, 1 %",
+    "coreset_start_points": 10,
+    "coreset_projection_dim": 128,
+    "seed": 0,
+    "k": "1: run_patchcore passes anomaly_scorer_num_nn=..., but PatchCore.load expects anomaly_score_num_nn, so the value goes to **kwargs and the default 1 is always used",
+    "nn": "faiss IndexFlatL2 (exact, squared L2), CPU",
+    "image_score": "max patch score",
+    "auroc": "sklearn roc_auc_score on min-max normalised scores"
+  },
+  "weights": {
+    "file": "%USERPROFILE%\\.cache\\torch\\hub\\checkpoints\\wide_resnet50_2-95faca4d.pth",
+    "sha256": "95faca4d11227dddf8633dbb5ff6c8a9003c1aa5b8945c73834b8007b10950b8"
+  },
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "numpy": "2.5.5",
+    "faiss": "1.16.1",
+    "scikit-learn": "1.9.1",
+    "click": "8.3.3",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0"
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cuda": false,
+    "torch_threads": 6
+  },
+  "lightshift_git_at_start": {
+    "commit": "95621c17cc7e1928a531d38da82b833d50404719",
+    "dirty": false
+  },
+  "runtime_seconds": 310.02,
+  "peak_memory_bytes": {
+    "peak_working_set": 4218896384,
+    "peak_pagefile_usage": 6623080448
+  }
+}

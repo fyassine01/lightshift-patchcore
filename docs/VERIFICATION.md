@@ -171,3 +171,19 @@ Details: [MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md). Gate run on 2
 | Review of the gate | review | — | frozen gate accepted as PASS (29 December 2026); screw's ± 1 discrepancy left open for the teacher — [MILESTONE2_HANDOVER.md](MILESTONE2_HANDOVER.md) | PASS (frozen rule); ± 1 question open |
 | Authors' code on real screw images | review | proposed in the handover §4 | separate diagnostic; cannot change the gate | NOT RUN (needs approval) |
 | Competing methods, B1–B3, M2AD images | review | — | not run | NOT RUN (by rule) |
+
+## Milestone 2 diagnostic: the authors' code on screw (separate from the gate)
+
+Details: [MILESTONE2_DIAGNOSTIC_SCREW.md](MILESTONE2_DIAGNOSTIC_SCREW.md). Branch `milestone-2-diagnostic`, from `d748074`; run at `95621c1`, clean tree, on 29 December 2026, with authorization. **The gate rows above are unchanged.**
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| Reference cloned at the exact commit, licence kept, source unmodified | user | `git rev-parse HEAD`; `git status --porcelain` before and after | `fcaa92f124fb1ad74a7acf56726decd4b27cbcad`, clean before and after (`PYTHONDONTWRITEBYTECODE=1`); Apache-2.0 `LICENSE` present | PASS |
+| Settings checked in the reference code before the run | user | reading `run_patchcore.py`, `backbones.py`, `patchcore.py`, `common.py`, `sampler.py`, `datasets/mvtec.py`, `metrics.py` | WR50 IMAGENET1K_V1 (`95faca4d…`), layer2 + layer3, 1 % approximate greedy coreset, seed 0, 256 / 224; k = 1 always (the CLI value never reaches `load()`) | PASS |
+| `timm` use | user | `grep -rn timm` in the clone | only `import timm` and eval strings of other backbones; never on the `wideresnet50` path; empty placeholder used | PASS |
+| Authors' command line on screw | user | `python experiments/diagnose_screw_reference.py --reference <clone>` | **97.3970** (ours 95.3064, paper 96.4); same 160 images, order and labels; first attempt stopped in argument parsing, nothing computed — [summary.json](../results/diagnostics/screw_reference/summary.json) | recorded |
+| Raw per-image scores kept | user | `scores.csv` | authors' raw squared L2, its √, normalised score, our gate score, per image ID | PASS |
+| Our implementation equal to the authors' command line on real data | 08 | comparison of the two `scores.csv` | **no**: Spearman 0.930; authors' scores about 0.56–0.65 × ours. This qualifies the "PatchCore reconciled with the authors' code (W3)" row above: that check passed the reference an `eval()` backbone | FAIL (finding) |
+| Cause in the reference code | user | `python experiments/check_reference_batchnorm.py --reference <clone>` | the backbone is in training mode after `load`; `feature_dimensions()` (one all-ones forward pass in `PatchCore.load()`) changes 43 of 53 BatchNorm layers (bn1 … layer3.5.bn3) — [batchnorm_check.json](../results/diagnostics/screw_reference/batchnorm_check.json). Share of the +2.09 gap not tested | PASS (code level) |
+| Runtime and memory | user | `summary.json`; 5-second sampler | 310 s; main process peak working set 4.02 GB, committed 6.32 GB; 16 loader workers about 0.29 GB each | recorded |
+| Gate, protocols, targets, main | user | `git diff d748074 HEAD -- results/reproduction configs docs/PROTOCOL.md`; `git rev-parse main` | no change; main `733f2c4`; `milestone-2-prep` at `d748074` | PASS |
