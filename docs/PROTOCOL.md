@@ -1,6 +1,18 @@
 # LightShift-PatchCore: experimental protocol v2.1
 
-Status: **proposed** (29 December 2026), revised after the milestone 1 review. It becomes **frozen** when that review is complete, before any final run. Machine-readable version: [configs/protocol.toml](../configs/protocol.toml), checked by `lightshift.config.check_protocol` and by `tests/test_runlog_config.py`.
+Status: **FROZEN** on 29 December 2026, after the milestone 1 review.
+
+| Freeze record | Value |
+|---|---|
+| Version | 2.1 |
+| Configuration hash | `2b07012e3768b91d733f9f586c8fd739b267feedd20ea71ceb1c05b6381e9588` (SHA-256 of the parsed [configs/protocol.toml](../configs/protocol.toml), `lightshift.runlog.config_hash`) |
+| Reviewed implementation | commit `9a34db2` (CI run 52538575775, success). The freeze commit changes only: `status`, where the VisA selection is stored (`config.require_frozen_selection`, its test) and the lock check (`config.check_frozen`, one test) |
+| Freeze commit | git tag `protocol-v2.1-frozen` |
+| Lock file | [configs/protocol.lock.json](../configs/protocol.lock.json); `tests/test_reliability.py` fails if the protocol is edited |
+
+Any change from now on needs version 2.2, a new lock and an entry in the change log. The VisA selection result is **not** written into the frozen file: it goes once into `configs/visa_selection.json` (P21).
+
+Machine-readable version: [configs/protocol.toml](../configs/protocol.toml), checked by `lightshift.config.check_protocol` and `check_frozen`.
 
 Sources: docs/chunk01–10 (chunk10 wins, then the latest chunk) and the decisions of the user at the end of milestone 0. B4 is out of scope.
 
@@ -32,7 +44,7 @@ With only **n** checked normal images under a new lighting, how should they be s
 | P18 | **Engineering acceptance margin** 0.02: a mean FPR over draws ≤ α + 0.02 is *accepted*. Fixed in advance. It is **not a statistical guarantee** (§2.1) | review | decided |
 | P19 | Two guarantees, reported as two methods and never merged: **B3** (conformal, marginal) and **B3-tol** (95 % tolerance limit) (§2.1) | chunk 10; review | decided, implemented |
 | P20 | FPR validated only with enough **independent normal test units** (specimens, not images); otherwise the result is flagged **LOW SAMPLE** (§4.1) | chunk 04; review | decided, implemented |
-| P21 | The selected allocation and B2 variant are written into `configs/protocol.toml` [selection] with the VisA run and commit **before** any M2AD run; evaluation scripts refuse to start otherwise | review | decided, implemented (`require_frozen_selection`) |
+| P21 | The selected allocation and B2 variant are written once into `configs/visa_selection.json`, with the VisA run, its commit and this protocol's hash, **before** any M2AD run; evaluation scripts refuse to start otherwise | review | decided, implemented (`require_frozen_selection`) |
 
 ### Main comparison (P12), written before any run
 
@@ -123,3 +135,4 @@ Levels that erase a defect visually are removed after a visual check at the high
 |---|---|---|
 | 2026-12-29 | 2.0 proposed | First version, after the milestone 0 audit. v1 results (α = 5 %, F1, 3 categories) kept as archive. B1 robustness claim withdrawn (docs/AUDIT.md, W1). Commit `57bb192`. |
 | 2026-12-29 | 2.1 proposed | Milestone 1 review: n = 20 primary; marginal vs tolerance guarantees separated; α + 0.02 relabelled as engineering acceptance margin; specimen-level cluster and two-stage bootstraps; LOW SAMPLE flag for FPR; VisA selection frozen before M2AD (enforced); M2AD named a custom single-view cross-illumination protocol. |
+| 2026-12-29 | 2.1 **frozen** | Status set to frozen; hash `2b07012e…9588` recorded in `configs/protocol.lock.json`. Selection result moved out of the frozen file into `configs/visa_selection.json`, so that writing it later does not edit the protocol. No other rule changed. |

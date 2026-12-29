@@ -1,0 +1,10 @@
+{
+  "version": "2.1",
+  "status": "frozen",
+  "frozen_on": "2026-12-29",
+  "protocol_sha256": "2b07012e3768b91d733f9f586c8fd739b267feedd20ea71ceb1c05b6381e9588",
+  "hash_of": "SHA-256 of the canonical JSON of the parsed configs/protocol.toml (lightshift.runlog.config_hash); comments and line endings do not change it",
+  "base_commit": "9a34db2",
+  "base_commit_note": "reviewed implementation of milestone 1 (CI run 52538575775); the freeze commit is tagged protocol-v2.1-frozen",
+  "approved_by": "user, milestone 1 review, 2026-12-29"
+}

@@ -1,7 +1,7 @@
-# LightShift-PatchCore: protocol v2 (docs/PROTOCOL.md). Do not edit after the first final run.
+# LightShift-PatchCore: protocol v2.1, FROZEN (docs/PROTOCOL.md). Do not edit.
 # Any change needs a new version number and an entry in docs/PROTOCOL.md, section "Change log".
 version = "2.1"
-status = "proposed"               # becomes "frozen" once the milestone 1 review is complete
+status = "frozen"                 # frozen 2026-12-29 after the milestone 1 review; hash in configs/protocol.lock.json
 
 [calibration]
 alpha = 0.10                       # target false-positive rate
@@ -35,12 +35,11 @@ primary_budget = 20                      # the main comparison is run at n = 20;
 development_dataset = "VisA + synthetic shifts"
 criterion = "max mean recall among allocations accepted by [acceptance]"
 tie_break = "larger n_calibration"
-# Filled once, by the VisA selection run. lightshift.config.require_frozen_selection refuses any
-# M2AD or MVTec AD evaluation while these are empty.
-frozen_allocation = ""             # e.g. "11+9" (n_correction + n_calibration) at the primary budget
-frozen_b2_variant = ""
-frozen_by_run = ""                 # run record file of the VisA selection
-frozen_at_commit = ""
+# The result is NOT written here (this file is frozen). The VisA selection run writes it once to
+# selection_record; lightshift.config.require_frozen_selection refuses any M2AD or MVTec AD
+# evaluation while that record is missing or incomplete.
+selection_record = "configs/visa_selection.json"
+selection_fields = ["frozen_allocation", "frozen_b2_variant", "frozen_by_run", "frozen_at_commit", "protocol_sha256"]
 
 [main_comparison]
 # Fixed before any final run (docs/chunk05.md: one main comparison).

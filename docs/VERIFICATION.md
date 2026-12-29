@@ -73,3 +73,11 @@ Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -
 | Docker build (CPU torch) | 07 | NOT RUN |
 | Pre-registration of hypotheses and main comparison, independent date | 06 | NOT RUN |
 | Reproduction by the peer team | 08 | NOT RUN |
+
+## Protocol freeze (end of milestone 1)
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| Protocol v2.1 frozen, hash recorded | review | `tests.test_reliability.ProtocolReviewTests.test_frozen_protocol_matches_its_lock` | `status = "frozen"`; SHA-256 `2b07012e3768b91d733f9f586c8fd739b267feedd20ea71ceb1c05b6381e9588` in `configs/protocol.lock.json`; an edited alpha is refused | PASS |
+| VisA selection stored outside the frozen file, tied to the protocol hash | review 5 | `test_evaluation_refused_before_visa_selection` | missing, incomplete, < 9 calibration images and other-protocol records refused | PASS |
+| Freeze commit identified | review | git tag `protocol-v2.1-frozen` | base `9a34db2` | PASS |

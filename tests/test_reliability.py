@@ -118,15 +118,39 @@ class ProtocolReviewTests(unittest.TestCase):
         self.assertIn("not M2AD-Invariant", p["datasets"]["m2ad"]["not_the_official_benchmark"])
 
     def test_evaluation_refused_before_visa_selection(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from lightshift.runlog import config_hash
+
         with self.assertRaises(SelectionNotFrozenError):
-            require_frozen_selection(self.protocol)
-        frozen = copy.deepcopy(self.protocol)
-        frozen["selection"].update(frozen_allocation="11+9", frozen_b2_variant="b2a",
-                                   frozen_by_run="runs/visa_selection.json", frozen_at_commit="abc")
-        self.assertEqual(require_frozen_selection(frozen)["frozen_allocation"], "11+9")
-        frozen["selection"]["frozen_allocation"] = "15+5"  # fewer than 9 calibration images
+            require_frozen_selection(self.protocol, Path("does/not/exist.json"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "visa_selection.json"
+            record = dict(frozen_allocation="11+9", frozen_b2_variant="b2a", frozen_by_run="runs/visa.json",
+                          frozen_at_commit="abc", protocol_sha256=config_hash(self.protocol))
+            path.write_text(json.dumps({**record, "frozen_b2_variant": ""}), encoding="utf-8")
+            with self.assertRaises(SelectionNotFrozenError):  # incomplete record
+                require_frozen_selection(self.protocol, path)
+            path.write_text(json.dumps(record), encoding="utf-8")
+            self.assertEqual(require_frozen_selection(self.protocol, path)["frozen_allocation"], "11+9")
+            path.write_text(json.dumps({**record, "frozen_allocation": "15+5"}), encoding="utf-8")
+            with self.assertRaises(ValueError):  # fewer than 9 calibration images
+                require_frozen_selection(self.protocol, path)
+            path.write_text(json.dumps({**record, "protocol_sha256": "0" * 64}), encoding="utf-8")
+            with self.assertRaises(ValueError):  # selected under another protocol
+                require_frozen_selection(self.protocol, path)
+
+    def test_frozen_protocol_matches_its_lock(self):
+        from lightshift.config import check_frozen
+
+        lock = check_frozen(self.protocol)
+        self.assertEqual(lock["base_commit"], "9a34db2")
+        edited = copy.deepcopy(self.protocol)
+        edited["calibration"]["alpha"] = 0.05
         with self.assertRaises(ValueError):
-            require_frozen_selection(frozen)
+            check_frozen(edited)
 
     def test_main_comparison_must_use_primary_budget(self):
         bad = copy.deepcopy(self.protocol)

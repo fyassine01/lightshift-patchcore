@@ -1,11 +1,13 @@
 """Load and check the frozen protocol (configs/protocol.toml)."""
 from __future__ import annotations
 
+import json
 import tomllib
 from pathlib import Path
 
 from lightshift.conformal import min_calibration_size
 from lightshift.paths import ROOT_DIR
+from lightshift.runlog import config_hash
 from lightshift.shifts import LIGHTING_FAMILIES, LEVELS
 from lightshift.splits import allocations
 
@@ -61,17 +63,33 @@ class SelectionNotFrozenError(RuntimeError):
     """An evaluation was started before the VisA selection was frozen."""
 
 
-SELECTION_FIELDS = ("frozen_allocation", "frozen_b2_variant", "frozen_by_run", "frozen_at_commit")
+PROTOCOL_LOCK = ROOT_DIR / "configs" / "protocol.lock.json"
 
 
-def require_frozen_selection(config: dict) -> dict:
-    """Call at the start of every M2AD or MVTec AD evaluation script (docs/PROTOCOL.md, P7)."""
+def check_frozen(config: dict, lock_path: Path = PROTOCOL_LOCK) -> dict:
+    """A frozen protocol must hash to the value recorded at the freeze (no silent edit)."""
+    if config["status"] != "frozen":
+        raise ValueError("protocol is not frozen")
+    lock = json.loads(Path(lock_path).read_text(encoding="utf-8"))
+    if lock["version"] != config["version"] or lock["protocol_sha256"] != config_hash(config):
+        raise ValueError("configs/protocol.toml differs from the frozen version recorded in protocol.lock.json")
+    return lock
+
+
+def require_frozen_selection(config: dict, record_path: Path | None = None) -> dict:
+    """Call at the start of every M2AD or MVTec AD evaluation script (docs/PROTOCOL.md, P21)."""
     sel = config["selection"]
-    missing = [k for k in SELECTION_FIELDS if not str(sel.get(k, "")).strip()]
+    path = Path(record_path) if record_path else ROOT_DIR / sel["selection_record"]
+    if not path.exists():
+        raise SelectionNotFrozenError(f"select and freeze on VisA first: {path.name} does not exist")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    missing = [k for k in sel["selection_fields"] if not str(record.get(k, "")).strip()]
     if missing:
-        raise SelectionNotFrozenError(f"select and freeze on VisA first; empty fields: {missing}")
-    n_corr, n_cal = (int(x) for x in sel["frozen_allocation"].split("+"))
+        raise SelectionNotFrozenError(f"incomplete selection record; empty fields: {missing}")
+    if record["protocol_sha256"] != config_hash(config):
+        raise ValueError("the selection was made under another protocol version")
+    n_corr, n_cal = (int(x) for x in record["frozen_allocation"].split("+"))
     pairs = allocation_grid(config)[config["budget"]["primary_budget"]]
     if (n_corr, n_cal) not in pairs:
         raise ValueError(f"frozen allocation {n_corr}+{n_cal} is not in the primary-budget grid {pairs}")
-    return {k: sel[k] for k in SELECTION_FIELDS}
+    return {k: record[k] for k in sel["selection_fields"]}
