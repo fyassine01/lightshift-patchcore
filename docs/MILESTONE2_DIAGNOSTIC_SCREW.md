@@ -4,6 +4,13 @@ For the teacher. Branch `milestone-2-diagnostic`, created from the reviewed comm
 
 **This diagnostic does not change the gate.** `results/reproduction/`, `gate.json`, the frozen protocols and the targets are untouched. The gate's PASS under the frozen rule stands, and so does its screw value of 95.3064.
 
+> **Erratum (29 December 2026, after the read-only audit; documentation only).** Two corrections. No result file was changed, and nothing was re-run.
+>
+> 1. **Unit mismatch in §2.** The first version divided the square root of the authors' squared L2 scores by our scores. But our gate scores are squared L2 too (`PatchCore.predict`: `squared_l2_nearest`, maximum patch score). The ratios 0.651 and 0.562, the Pearson value 0.952, and the conclusion "smaller by a fairly steady factor, so the features themselves differ" came from that mismatch. §2 now compares squared L2 with squared L2; the AUROC values and the Spearman correlation 0.930 are unchanged.
+> 2. **BatchNorm magnitude and status in §3.** The first version quoted only `layer3.5.bn3` (6.9 %). The largest change in running variance is 130 %, and the downsample layers reach 107 %, 104 % and 29 %. §3 also now separates the observed side effect from an explanation of the AUROC gap; the explanation is not shown.
+>
+> The two fields `max_abs_diff_sqrt_vs_ours` and `max_rel_diff_sqrt_vs_ours` in `summary.json` have the same mismatch. They are kept unchanged as historical output, and should not be read as a like-for-like comparison (§7).
+
 ## 1. Result
 
 Image AUROC on screw (%), at the gate's settings: WideResNet-50 layer2 + layer3, 1 % approximate greedy coreset, k = 1, seed 0, resize 256 / crop 224, CPU.
@@ -22,14 +29,25 @@ This is neither of the two outcomes expected in the handover (about 95.3 or abou
 
 ## 2. What the scores show
 
-| Comparison, per image | Value |
+Both image scores are **squared** L2 distances: the authors' raw score (`reference_raw_sq_l2`, faiss `IndexFlatL2`) and ours (`ours_gate_score`, `squared_l2_nearest`). All values below compare those two columns of [scores.csv](../results/diagnostics/screw_reference/scores.csv), 160 images.
+
+| Comparison, per image (squared L2 vs squared L2) | Value |
 |---|---|
 | Spearman rank correlation, authors vs ours | 0.930 |
-| Pearson correlation | 0.952 |
-| Ratio authors / ours (√ of their squared L2 / our L2), good images | median 0.651 (5–95 %: 0.575–0.715) |
-| Same ratio, defective images | median 0.562 (5–95 %: 0.463–0.666) |
+| Pearson correlation | 0.955 |
+| Ratio authors / ours, good images (41) | median 0.927 (5–95 %: 0.798–1.052; range 0.754–1.144) |
+| Same ratio, defective images (119) | median 0.976 (5–95 %: 0.852–1.088; range 0.807–1.284) |
+| Same ratio, all images | median 0.962 (5–95 %: 0.849–1.082); below 1 for 119 of 160 |
+| Largest difference | 1.015 absolute; 28.4 % of that image's score in our run; 0.187 relative to our largest score |
 
-The authors' scores are smaller than ours by a fairly steady factor, and the factor is smaller on defective images than on good ones. Coreset randomness would scatter the scores, not rescale nearly all of them, so **the features themselves differ**. AUROC per defect type, authors vs ours:
+**What this supports:**
+- **The two runs do not give the same scores on real images.** Per-image differences reach 28 %, and the ranks differ (Spearman 0.930). Measured the way the synthetic equivalence check measures it, relative to the largest score, the largest difference is 0.187. That check ([check.json](../results/patchcore_reference/check.json), `image_scores.max_rel_to_max`) found 5.0e-7. So on this data the two pipelines are not numerically equivalent.
+- **The authors' scores are on average a few percent lower than ours, but not uniformly.** The ratios spread on both sides of 1, so this is not a rescaling by a common factor.
+- **The ratio is lower on good images than on defective ones** (median 0.927 vs 0.976): compared with ours, the authors' scores drop more on good images. This matches their higher AUROC, but it only describes the scores; it does not identify a cause.
+
+**What it does not support** (stated in the first version, withdrawn): that the scores are "smaller by a fairly steady factor", and that this proves "the features themselves differ". These scores cannot tell a feature difference apart from a different coreset. A different coreset would also follow from any feature difference.
+
+AUROC per defect type, authors vs ours (rank-based, so the unit correction does not affect it):
 
 | Defect type | Authors | Ours |
 |---|---:|---:|
@@ -39,30 +57,45 @@ The authors' scores are smaller than ours by a fairly steady factor, and the fac
 | thread_side | 90.88 | 85.15 |
 | thread_top | 99.47 | 97.35 |
 
-## 3. Cause found in the code (confirmed at code level)
+## 3. A BatchNorm side effect observed in the reference code (not shown to explain the gap)
+
+This section reports a difference **observed** in the code. It is a candidate explanation of the AUROC gap. It is **not** a proven explanation, and its share of the +2.09 points is unknown.
 
 The authors' command line builds the backbone with `patchcore.backbones.load("wideresnet50")`, which is `torchvision.models.wide_resnet50_2(pretrained=True)`. torchvision returns the model **in training mode**. `PatchCore.load()` then calls `NetworkFeatureAggregator.feature_dimensions((3, 224, 224))`, which runs one forward pass on an all-ones image to read the layer sizes. In training mode, that pass **updates the BatchNorm running statistics** (momentum 0.1). The model is switched to `eval()` only later, in `_embed()`, so every training and test image is then encoded with the altered statistics.
 
 `experiments/check_reference_batchnorm.py` reproduces exactly these calls, with no data and no metric ([batchnorm_check.json](../results/diagnostics/screw_reference/batchnorm_check.json)):
 - the backbone is in training mode after `load`;
 - **43 of the 53 BatchNorm layers change**: all of them from `bn1` to `layer3.5.bn3`, none in layer4;
-- for example, `layer3.5.bn3` running variance changes by up to 6.9 %.
+- the size of the change, as the largest relative change in running variance over the channels of each layer:
+
+| Layer | Largest relative change in running variance | Largest absolute change in running mean |
+|---|---:|---:|
+| `layer1.1.bn1` (largest of all) | **130 %** | 0.0068 |
+| `layer1.0.downsample.1` | 107 % | 0.0474 |
+| `layer2.0.downsample.1` | 104 % | 0.0079 |
+| `layer3.0.downsample.1` | 29 % | 0.0077 |
+| `layer3.5.bn3` (last layer extracted) | 6.9 % | 0.0008 |
+
+- 36 of the 43 changed layers have a channel whose running variance moves by at least 10 %, and 6 by at least 50 %.
+- These are per-channel maxima. How large the effect is on the extracted features, averaged over channels, was not measured.
+
+The first version quoted only `layer3.5.bn3` (6.9 %), one of the smallest changes; see the erratum.
 
 **Our implementation does not do this.** It puts the backbone in `eval()` before any forward pass, so it keeps the pretrained ImageNet statistics.
 
 **Why the earlier equivalence check missed it.** `experiments/check_patchcore_reference.py` ([check.json](../results/patchcore_reference/check.json)) handed the reference **our** backbone, already in `eval()`, so the update never happened there. Its "identical" result holds for that setup only, not for the authors' command line as released. The verification checklist now says so.
 
-**Not tested.** Whether this BatchNorm update explains the whole +2.09 was not tested; that would need another run, which is not authorised. Two execution differences remain:
+**Not tested: whether this side effect explains the AUROC gap, in full or in part.** The gap may come from this update, from something else, or from both. Testing it needs further runs, which are not authorised (§6, decision 3). Two execution differences also remain:
 - torch used 6 threads here and 12 in the gate;
 - data loading used 8 worker processes here and 0 in the gate.
 
-Neither changes the model, and neither is expected to rescale the scores. But they were not isolated either.
+Neither changes the model. The thread count can change the order of floating-point sums; the number of workers changes only how images are loaded. Neither was isolated.
 
 ## 4. What this means for the tolerance question
 
 1. **The frozen gate is unaffected.** It measured our implementation as frozen and was accepted. Nothing here changes its numbers or its verdict.
 2. **Even the authors' own code is at the edge of ± 1.** At the gate's settings it gives +0.997 against the paper's screw value, inside ± 1 by 0.003. Our implementation is at −1.094. A per-category ± 1 tolerance is therefore tight even for the original implementation on this category.
-3. **Our implementation is not equivalent to the authors' released command line on real data.** The difference is a side effect in the reference code: a forward pass in training mode before evaluation. It is not part of the method as the paper describes it. Which behaviour the project should reproduce is a decision, not a fact (§6).
+3. **Our implementation is not equivalent to the authors' released command line on real data** (§2). One difference has been identified in the code: a forward pass in training mode before evaluation, which changes the BatchNorm statistics (§3). It is not part of the method as the paper describes it. Whether it accounts for the 2.09-point gap is **not shown**. Which behaviour the project should reproduce is a decision, not a fact (§6).
 4. **The authors' scripts never list this exact configuration.** `sample_training.sh` at `fcaa92f` gives WR50 at 224 px with a **10 %** coreset (seed 0), and WR50 with a **1 %** coreset only at 320 px (resize 366, seed 22). Which command produced Table S1's 1 % row at 224 px is not stated in the repository.
 
 ## 5. How it was run
@@ -112,14 +145,14 @@ Everything not listed was left at the authors' command-line default: batch size 
 
 1. **Tolerance for GO/NO-GO 1:** the frozen ± 2 per category with ± 1 on the mean, or the subject's ± 1 per category.
 2. **Which behaviour to reproduce:** the method with the pretrained BatchNorm statistics (ours), or the authors' command line including the BatchNorm side effect. Changing ours would be a change of method, so it would need a new, pre-declared gate run. The accepted gate would stay as it is.
-3. **Optional follow-up, to attribute the +2.09:** run our implementation on screw with the authors' BatchNorm update replicated, and/or the authors' code with a backbone already in `eval()`. Each is one run of about 5 minutes and needs approval.
+3. **Optional follow-up, to test how much of the +2.09 the BatchNorm update accounts for (none, part or all):** run our implementation on screw with the authors' BatchNorm update replicated, and/or the authors' code with a backbone already in `eval()`. Each is one run of about 5 minutes and needs approval.
 
 ## 7. Evidence
 
 | File | Content |
 |---|---|
-| [results/diagnostics/screw_reference/summary.json](../results/diagnostics/screw_reference/summary.json) | AUROCs, comparison, command, shims, effective settings, versions, weights SHA-256, reference commit and clean flag, our commit at start, runtime, peak memory |
-| [results/diagnostics/screw_reference/scores.csv](../results/diagnostics/screw_reference/scores.csv) | per test image: image ID, defect type, label, the authors' raw score (squared L2), its square root, their normalised score, our gate score |
+| [results/diagnostics/screw_reference/summary.json](../results/diagnostics/screw_reference/summary.json) | AUROCs, comparison, command, shims, effective settings, versions, weights SHA-256, reference commit and clean flag, our commit at start, runtime, peak memory. **Caution:** `score_comparison.max_abs_diff_sqrt_vs_ours` (3.107) and `max_rel_diff_sqrt_vs_ours` (0.573) compare √(squared L2) with squared L2, so they are not like-for-like; kept as written by the run. Like for like: 1.015 and 0.284 (§2) |
+| [results/diagnostics/screw_reference/scores.csv](../results/diagnostics/screw_reference/scores.csv) | per test image: image ID, defect type, label, the authors' raw score (squared L2), its square root, their normalised score, our gate score (squared L2; compare it with the raw score, not with the square root) |
 | `results/diagnostics/screw_reference/reference_run/` | the authors' own output (`results.csv`) |
 | [results/diagnostics/screw_reference/batchnorm_check.json](../results/diagnostics/screw_reference/batchnorm_check.json) | the BatchNorm check, per changed layer |
 | `results/diagnostics/screw_reference/monitoring/` | 5-second memory samples; console logs of both attempts |
