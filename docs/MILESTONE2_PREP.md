@@ -1,7 +1,9 @@
 # Milestone 2 preparation
 
 Status on 29 December 2026, branch `milestone-2-prep` (from the protocol freeze `5152ec1`).
-This is **preparation only**. MVTec AD is not on this machine, no PatchCore model was trained on real images, and **the reproduction gate is NOT RUN**. Milestone 2 is not claimed.
+This document describes the **preparation**. At the time of writing, MVTec AD was not on this machine, no PatchCore model had been trained on real images, and the reproduction gate was NOT RUN.
+
+**Update, 29 December 2026: the gate has run.** MVTec AD was installed and verified (FULL_PASS), and the gate gave **PASS** under the frozen rule at commit `9a32bee`: screw 95.31, pill 97.41, capsule 97.69 (image AUROC %), mean gap −0.33. Screw is 0.09 outside the subject's ± 1 reading. Results and limitations: [MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md). The text below describes the preparation as it was before the run.
 
 Review of 29 December 2026: CPU reproduction and storage approved (§8). No competing method is run before the gate passes.
 
@@ -96,16 +98,16 @@ Command: `python experiments/reproduce_patchcore.py` (root from `MVTEC_AD_ROOT`,
 
 `results/reproduction/gate.json` gives PASS / FAIL / NOT RUN per category and overall. Image AUROC (our `metrics.auroc`, ×100) decides. Pixel AUROC and AU-PRO@0.30 are secondary (all test images; a mask pixel is defective when its value is 1 after resizing, the reference's int cast).
 
-**Current result: NOT RUN for screw, pill and capsule** (`dataset root not found: C:\datasets\LightShift-PatchCore\MVTec-AD`). Smoke test on synthetic data with random weights: `ReproductionRunnerTests` (raw scores, record, peak RAM, no verdict from random weights).
+**Result before the run: NOT RUN** (`dataset root not found`). **Result of the run (29 December 2026, `9a32bee`): PASS** under the frozen rule: screw 95.3064, pill 97.4086, capsule 97.6865; see [MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md). Smoke test on synthetic data with random weights: `ReproductionRunnerTests` (raw scores, record, peak RAM, no verdict from random weights).
 
 ## 5. Datasets
 
-Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datasets.toml](../configs/datasets.toml)). Check a copy with `python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>`. Statuses: FULL_PASS (complete dataset), GATE_PASS (MVTec screw, pill and capsule each valid), PARTIAL (valid subset, required categories missing), FAIL (corrupt or inconsistent), NOT RUN (unavailable). The gate runner runs only on FULL_PASS or GATE_PASS. Today: VisA **FULL_PASS**; MVTec AD **NOT RUN** (not at the approved path); M2AD **NOT RUN** (not downloaded). An earlier version said PASS for a partial copy; see VERIFICATION.md, "Dataset readiness".
+Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datasets.toml](../configs/datasets.toml)). Check a copy with `python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>`. Statuses: FULL_PASS (complete dataset), GATE_PASS (MVTec screw, pill and capsule each valid), PARTIAL (valid subset, required categories missing), FAIL (corrupt or inconsistent), NOT RUN (unavailable). The gate runner runs only on FULL_PASS or GATE_PASS. Today: VisA **FULL_PASS**; MVTec AD **FULL_PASS** (installed 29 December 2026; NOT RUN before that); M2AD **NOT RUN** (not downloaded). An earlier version said PASS for a partial copy; see VERIFICATION.md, "Dataset readiness".
 
 ### 5.1 MVTec AD (gate)
 
 - Licence: CC BY-NC-SA 4.0 (MVTec page). The download needs your acceptance of the licence on mvtec.com; the data must not go into this repository or a Docker image.
-- Location (approved): `C:\datasets\LightShift-PatchCore\MVTec-AD\<category>\...`. **Not downloaded**: waiting for your licence acceptance.
+- Location (approved): `C:\datasets\LightShift-PatchCore\MVTec-AD\<category>\...`. Installed on 29 December 2026 from the official archive (SHA-256 `cf4313b1…cd3d`) after a team member accepted the licence; verifier FULL_PASS.
 - Official split: the folders. `<category>/train/good` is training; `<category>/test/<type>` is test; masks are `ground_truth/<type>/<name>_mask.png`. This is what the reference `MVTecDataset` reads.
 - Per-category counts: **NOT VERIFIED**. No primary source could be read today (Springer 503 three times, CVF 403). The verifier counts the files and checks the paper totals (5,354 / 1,725) when all 15 categories are present.
 
@@ -144,15 +146,15 @@ Facts that matter for our single-view cross-illumination protocol:
 | Unit tests | `python -m unittest discover -s tests -t .` | 121 tests: 119 pass, 2 skipped (MVTec data; reference clone). With the clone, the equivalence test passes too |
 | Paper targets | `pdftotext -raw` on the v2 PDF | Table S1 1 % row read |
 | M2AD zip listings | `experiments/list_m2ad_archives.py` | 10 archives, 3–4 range requests each: listings equal the metadata |
-| Gate runner | `experiments/reproduce_patchcore.py` | NOT RUN: MVTec AD not at the approved path |
-| Dataset readiness | `experiments/verify_datasets.py` | VisA FULL_PASS; MVTec AD NOT RUN; M2AD NOT RUN |
+| Gate runner | `experiments/reproduce_patchcore.py` | NOT RUN at preparation time. Later run: PASS (frozen rule), see the final report |
+| Dataset readiness | `experiments/verify_datasets.py` | VisA FULL_PASS; MVTec AD NOT RUN at preparation time, FULL_PASS after installation; M2AD NOT RUN |
 
 ## 7. NOT RUN
 
-- PatchCore on MVTec AD screw, pill, capsule (the gate), and on the other 12 categories.
+- PatchCore on the 12 MVTec AD categories outside the gate (the gate itself has now run: see the final report).
 - Any competing method (review: not before the gate passes).
-- Any download of MVTec AD or M2AD images.
-- `verify_datasets.py` on a real copy of MVTec AD or M2AD.
+- Any download of M2AD images (MVTec AD was downloaded and verified on 29 December 2026).
+- `verify_datasets.py` on a real copy of M2AD.
 
 ## 8. Decisions
 

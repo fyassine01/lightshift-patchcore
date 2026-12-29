@@ -1,5 +1,7 @@
 # Next steps: MVTec AD and the PatchCore reproduction gate
 
+**Update, 29 December 2026: done.** MVTec AD is installed and verified (FULL_PASS), and the gate gave PASS under the frozen rule at `9a32bee`; see [MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md). This handover is kept as the procedure that was followed.
+
 State on 29 December 2026, branch `milestone-2-prep` (commit `d5bcc27`). The software for milestone 2 is ready and tested (CI passed). The gate itself is **NOT RUN**, because MVTec AD is not installed. **Milestone 2 is not complete** until the gate gives PASS for screw, pill and capsule.
 
 ## 1. Install MVTec AD (team, by hand)

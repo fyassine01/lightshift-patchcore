@@ -1,56 +1,98 @@
 {
-  "date_utc": "2026-12-29T15:05:56Z",
+  "date_utc": "2026-12-29T16:55:29Z",
   "git": {
-    "commit": "932cc4637465eea8f421bb007ba9cfff5ab969e9",
-    "dirty": true
+    "commit": "9a32beef863f8dd3c03d3033c260587cff6e80e9",
+    "dirty": false
   },
   "dataset_root": "C:\\datasets\\LightShift-PatchCore\\MVTec-AD",
   "categories": {
     "screw": {
-      "status": "NOT RUN",
-      "reason": "dataset root not found: C:\\datasets\\LightShift-PatchCore\\MVTec-AD"
+      "status": "PASS",
+      "image_auroc_pct": 95.3064,
+      "pixel_auroc_pct": 99.2735,
+      "au_pro_030_pct": 95.2136,
+      "secondary_note": "all test images; mask pixel defective iff value == 1 after resize (reference int cast)",
+      "runtime_seconds": 290.225,
+      "peak_rss_bytes": 3038666752,
+      "bank_size": 2508
     },
     "pill": {
-      "status": "NOT RUN",
-      "reason": "dataset root not found: C:\\datasets\\LightShift-PatchCore\\MVTec-AD"
+      "status": "PASS",
+      "image_auroc_pct": 97.4086,
+      "pixel_auroc_pct": 97.4283,
+      "au_pro_030_pct": 94.1071,
+      "secondary_note": "all test images; mask pixel defective iff value == 1 after resize (reference int cast)",
+      "runtime_seconds": 219.075,
+      "peak_rss_bytes": 2579038208,
+      "bank_size": 2093
     },
     "capsule": {
-      "status": "NOT RUN",
-      "reason": "dataset root not found: C:\\datasets\\LightShift-PatchCore\\MVTec-AD"
+      "status": "PASS",
+      "image_auroc_pct": 97.6865,
+      "pixel_auroc_pct": 98.898,
+      "au_pro_030_pct": 92.9864,
+      "secondary_note": "all test images; mask pixel defective iff value == 1 after resize (reference int cast)",
+      "runtime_seconds": 169.772,
+      "peak_rss_bytes": 2242379776,
+      "bank_size": 1716
     }
   },
   "seed": 0,
   "pretrained_weights": true,
+  "dataset_readiness": {
+    "status": "FULL_PASS",
+    "reason": null,
+    "present": [
+      "bottle",
+      "cable",
+      "capsule",
+      "carpet",
+      "grid",
+      "hazelnut",
+      "leather",
+      "metal_nut",
+      "pill",
+      "screw",
+      "tile",
+      "toothbrush",
+      "transistor",
+      "wood",
+      "zipper"
+    ],
+    "missing": [],
+    "problems": [],
+    "gate_categories": {
+      "screw": "valid",
+      "pill": "valid",
+      "capsule": "valid"
+    }
+  },
   "verdict": {
     "rows": [
       {
         "category": "screw",
         "target": 96.4,
-        "measured": null,
-        "gap": null,
-        "status": "NOT RUN"
+        "measured": 95.3064,
+        "gap": -1.0936,
+        "status": "PASS"
       },
       {
         "category": "pill",
         "target": 97.0,
-        "measured": null,
-        "gap": null,
-        "status": "NOT RUN"
+        "measured": 97.4086,
+        "gap": 0.4086,
+        "status": "PASS"
       },
       {
         "category": "capsule",
         "target": 98.0,
-        "measured": null,
-        "gap": null,
-        "status": "NOT RUN"
+        "measured": 97.6865,
+        "gap": -0.3135,
+        "status": "PASS"
       }
     ],
-    "mean_gap": null,
-    "status": "NOT RUN",
-    "missing": [
-      "screw",
-      "pill",
-      "capsule"
-    ]
+    "mean_gap": -0.3328,
+    "status": "PASS",
+    "missing": []
   }
 }

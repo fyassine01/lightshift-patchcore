@@ -2,7 +2,7 @@
 
 Updated at the end of each milestone. PASS = the command was run and gave the evidence shown. FAIL = run, did not meet the requirement. NOT RUN = not executed yet; no result is claimed.
 
-Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **121 tests, 119 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). Earlier: 110 at `9cfb034`, 106 at `be70117`, 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
+Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, after the gate run at `9a32bee`, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **121 tests, 119 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). With `MVTEC_AD_ROOT` set to the installed MVTec AD: **121 tests, 120 pass, 1 skipped** (the reference clone). Earlier: 110 at `9cfb034`, 106 at `be70117`, 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
 
 ## Milestone 0: audit
 
@@ -61,7 +61,7 @@ Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -
 
 | Requirement | Chunk | Status |
 |---|---|---|
-| Vanilla PatchCore, authors' setting, 1 % coreset: screw 96.4, pill 97.0, capsule 98.0 (mean ± 1, each ± 2) | 08 | NOT RUN (blocked: MVTec AD not downloaded; hardware and paths to confirm. W3 reconciled, see below) |
+| Vanilla PatchCore, authors' setting, 1 % coreset: screw 96.4, pill 97.0, capsule 98.0 (mean ± 1, each ± 2) | 08 | PASS (frozen rule) at `9a32bee`: 95.31 / 97.41 / 97.69, mean gap −0.33; screw is outside the subject's ± 1 by 0.09. See "Milestone 2 gate" below |
 | Pilot: ranking vs calibration loss, synthetic and real lighting | 03 | NOT RUN |
 | B1 (leave one out), B2 a/b/c/mixed, B3, T1–T4 | 02, 05 | NOT RUN |
 | Selection of allocation and B2 variant on VisA, then frozen | 04, user | NOT RUN |
@@ -107,7 +107,7 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 |---|---|---|---|---|
 | Gate runner: authors' configuration, categories one after another, runtime, peak RAM, environment, commit, raw scores | review | `experiments/reproduce_patchcore.py`; `ReproductionRunnerTests` (2) | fake data, random weights: `scores.csv` with image IDs, `record.json` with commit, config hash, image IDs, runtimes, peak RAM; random weights never give a verdict; missing root → NOT RUN | PASS |
 | Peak RAM measurement | review | `peak_rss_bytes()` | a 200 MB allocation raises the peak by 200.0 MB | PASS |
-| PatchCore gate on MVTec AD: screw, pill, capsule | 08; review | `python experiments/reproduce_patchcore.py` | `C:\datasets\LightShift-PatchCore\MVTec-AD` not found (licence acceptance pending) — `results/reproduction/gate.json` | NOT RUN |
+| PatchCore gate on MVTec AD: screw, pill, capsule | 08; review | `python experiments/reproduce_patchcore.py` | at the time: `C:\datasets\LightShift-PatchCore\MVTec-AD` not found. **Superseded** by the "Milestone 2 gate" section | NOT RUN (then); PASS later |
 | M2AD 998 vs 999 specimens resolved | review | `experiments/list_m2ad_archives.py`; `test_release_listing_matches_metadata` | 10 zip tables of contents (HTTP range requests) = metadata, 998 specimens, 119,760 images; paper counts consistent with one missing defective specimen — [archive_listing.json](../results/m2ad_metadata/archive_listing.json) | PASS |
 | View 000 and illumination 01 confirmed in the metadata | review | `test_view_and_illuminations_exist_in_the_metadata` | all specimens have `A000_I01`; 31–50 visible defective specimens per category in view 000 | PASS |
 | Protocol v2.2 prepared for review, v2.1 still frozen | review | `ProtocolV22ProposalTests` (5) | `status = "proposed"`; v2.1 hash check passes; n = 20 valid in all 10 categories under the proposed minimums; n = 30 and 50 NOT RUN | PASS |
@@ -126,7 +126,7 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | Budget cells | review 6, 7 | `test_budget_cells` | n = 10 and 20 valid in all 10 categories; n = 30 and 50 NOT RUN | PASS |
 | M2AD experiments blocked | review 12 | `require_m2ad_unblocked`; `test_m2ad_experiments_are_blocked` | refused: no gate file, gate NOT RUN, random weights, VisA selection missing; refused for the repository today | PASS |
 | Authors contacted for detectability files | review 3 | [M2AD_AUTHOR_REQUEST.md](M2AD_AUTHOR_REQUEST.md) | draft written; sending is for the team | NOT RUN |
-| CPU gate on screw, pill, capsule | review | `python experiments/reproduce_patchcore.py` | MVTec AD not at the approved path | NOT RUN |
+| CPU gate on screw, pill, capsule | review | `python experiments/reproduce_patchcore.py` | at the time: MVTec AD not at the approved path. **Superseded** by the "Milestone 2 gate" section | NOT RUN (then); PASS later |
 | CI green on GitHub, v2.2 freeze commit `9cfb034` | 07 | GitHub Actions `verify.yml`, [run 52552307142](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52552307142) | job `test` success, 15:26:59–15:29:42 UTC; all 6 steps success | PASS |
 
 ## Dataset readiness (verifier status fix, no gate run)
@@ -141,10 +141,30 @@ Defect: `verify_datasets.py mvtec_ad` on a copy with only bottle, carpet and haz
 | FAIL: corrupt or inconsistent dataset | user | `ReadinessTests`; `VerifierTests` | missing mask (gate category marked invalid), empty train/good in a non-gate category, empty test/good, empty defect folder, no defect type, VisA image listed but missing, wrong split hash → FAIL; exit code 1 only on FAIL | PASS |
 | NOT RUN: dataset unavailable | user | `ReadinessTests` | no root configured, root missing, MVTec root with no category, VisA root with no split CSV → NOT RUN | PASS |
 | Gate runner refuses unready data | user | `ReproductionRunnerTests` | screw only → every category NOT RUN, reason "dataset readiness PARTIAL"; after adding pill and capsule → GATE_PASS and the run proceeds (random weights, fake data) | PASS |
-| MVTec AD at the approved path | user | `python experiments/verify_datasets.py mvtec_ad` | `C:\datasets\LightShift-PatchCore\MVTec-AD` not found — [mvtec_ad_check.json](../results/datasets/mvtec_ad_check.json) | NOT RUN |
+| MVTec AD at the approved path | user | `python experiments/verify_datasets.py mvtec_ad` | at the time: not found. **Superseded**: FULL_PASS at `9a32bee` (see "Milestone 2 gate") | NOT RUN (then); FULL_PASS later |
 | Copy in another project (bottle, carpet, hazelnut) | user | same, with `--root` | PARTIAL; screw, pill, capsule MISSING. Not used, by instruction; no report kept | PARTIAL (not used) |
 | VisA at the approved path | user | `python experiments/verify_datasets.py visa` | FULL_PASS, 0 missing files, no problems — [visa_check.json](../results/datasets/visa_check.json) | PASS (FULL_PASS) |
 | M2AD | user | `python experiments/verify_datasets.py m2ad` | no root configured (not downloaded; not allowed on C:) | NOT RUN |
 | Frozen protocols and main unchanged | user | `git diff protocol-v2.1-frozen HEAD` and `protocol-v2.2-frozen HEAD` on the protocol files; `git rev-parse main` | no difference; main still `733f2c4` | PASS |
-| Gate not run | user | — | `reproduce_patchcore.py` not invoked; `results/reproduction/gate.json` unchanged (NOT RUN) | NOT RUN (by instruction) |
+| Gate not run | user | — | at the time: `reproduce_patchcore.py` not invoked. **Superseded**: run on 29 December 2026 with authorization | NOT RUN (then, by instruction) |
 | CI green on GitHub, readiness fix commit `0c44d6d` | 07 | GitHub Actions `verify.yml`, [run 52558304485](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52558304485) | run success, 15:58:56–16:01:45 UTC | PASS |
+
+## Milestone 2 gate (MVTec AD installed, gate run)
+
+Details: [MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md). Gate run on 29 December 2026, 16:55:30–17:07:31, at commit `9a32bee` (`dirty: false`), on the CPU (Ryzen 5 PRO 5650U, 12 threads), after an explicit authorization.
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| Official MVTec AD installed at the approved path | user | `xz -dc … \| tar -t` before extraction; file count after | archive 5,264,982,680 bytes, SHA-256 `cf4313b1…cd3d`; full decompression with no error; 15 categories directly under `MVTec-AD`; 6,644 files = archive. Licence accepted by a team member personally | PASS |
+| Dataset readiness | user | `python experiments/verify_datasets.py mvtec_ad --out results/datasets/mvtec_ad_check.json` | FULL_PASS: 15/15 valid, 5,354 / 1,725 = paper, no problem — [mvtec_ad_check.json](../results/datasets/mvtec_ad_check.json) | PASS (FULL_PASS) |
+| Every image decodes | user | one-off Pillow decode of every PNG (the verifier opens none) | 6,612 decoded, 0 failures. No regression test for decoding | PASS (not automated) |
+| Gate, frozen rule (each ± 2, mean ± 1) | 08 | `python experiments/reproduce_patchcore.py` | screw 95.3064 (−1.09), pill 97.4086 (+0.41), capsule 97.6865 (−0.31); mean gap −0.3328 — [gate.json](../results/reproduction/gate.json) | PASS |
+| Subject GO/NO-GO 1 (± 1 per category) | subject PDF | same numbers | screw −1.09 is outside ± 1 by 0.09; pill and capsule within | FAIL (screw), reported for the reviewer |
+| AUROC recomputed from raw scores | user | `sklearn.metrics.roc_auc_score` on each `scores.csv` | equal to the recorded values to 4 decimals; image IDs unique and equal to `record.json` | PASS |
+| Pixel AUROC and AU-PRO@0.30 recorded | 08 | same run | pixel 99.27 / 97.43 / 98.90; AU-PRO 95.21 / 94.11 / 92.99 (secondary, no gate) | recorded |
+| Raw evidence kept | user | files listed in the report §5 | `scores.csv` and `record.json` per category, `gate.json`, previous NOT RUN record in `results/reproduction/history/`, memory samples in `results/reproduction/monitoring/` | PASS |
+| Runtime, peak RAM, bank size | review | `record.json`; external 5-second sampler | totals 290.2 / 219.1 / 169.8 s; peak working set 2,898 / 2,460 / 2,138 MB; peak committed 3,859 / 3,383 / 3,062 MB; bank 2,508 / 2,093 / 1,716. Memory pressure during screw (1.6 GB free): runtimes may include paging | recorded |
+| Same configuration and hardware in every record | user | read the three `record.json` | config SHA-256 `b1db5784…` and seed 0 in all three; weights `95faca4d…`; reference commit `fcaa92f`; same versions and CPU | PASS |
+| Frozen protocols, code and main unchanged | user | `git diff protocol-v2.2-frozen HEAD` on the protocol files; `git diff 9a854b8 HEAD -- src experiments configs`; `git rev-parse main` | no difference; main `733f2c4` | PASS |
+| Regression suite after the gate | 07 | unittest, with and without `MVTEC_AD_ROOT` | 121 OK (2 skipped); 121 OK (1 skipped) | PASS |
+| Competing methods, B1–B3, M2AD images | review | — | not run | NOT RUN (by rule) |
