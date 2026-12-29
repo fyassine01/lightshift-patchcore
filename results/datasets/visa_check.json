@@ -1,0 +1,71 @@
+{
+  "dataset": "VisA",
+  "root_env": "VISA_ROOT",
+  "root": "C:\\datasets\\LightShift-PatchCore\\VisA",
+  "split_csv_sha256": "a48557e6033318cb90556f706196bc9d247a776a23ea51aecee5a80dd0332995",
+  "counts": {
+    "candle": [
+      900,
+      100,
+      100
+    ],
+    "capsules": [
+      542,
+      60,
+      100
+    ],
+    "cashew": [
+      450,
+      50,
+      100
+    ],
+    "chewinggum": [
+      453,
+      50,
+      100
+    ],
+    "fryum": [
+      450,
+      50,
+      100
+    ],
+    "macaroni1": [
+      900,
+      100,
+      100
+    ],
+    "macaroni2": [
+      900,
+      100,
+      100
+    ],
+    "pcb1": [
+      904,
+      100,
+      100
+    ],
+    "pcb2": [
+      901,
+      100,
+      100
+    ],
+    "pcb3": [
+      905,
+      101,
+      100
+    ],
+    "pcb4": [
+      904,
+      101,
+      100
+    ],
+    "pipe_fryum": [
+      450,
+      50,
+      100
+    ]
+  },
+  "missing_files": 0,
+  "problems": [],
+  "status": "PASS"
+}

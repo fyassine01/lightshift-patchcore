@@ -100,7 +100,7 @@ Command: `python experiments/reproduce_patchcore.py` (root from `MVTEC_AD_ROOT`,
 
 ## 5. Datasets
 
-Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datasets.toml](../configs/datasets.toml)). Check a copy with `python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>`. Today every check is **NOT RUN**: no root is set.
+Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datasets.toml](../configs/datasets.toml)). Check a copy with `python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>`. Status: VisA **PASS**; MVTec AD and M2AD **NOT RUN** (not downloaded).
 
 ### 5.1 MVTec AD (gate)
 
@@ -111,7 +111,9 @@ Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datas
 
 ### 5.2 VisA (development)
 
-Verified from `split_csv/1cls.csv` (SHA-256 `a48557e6…2995`): 10,821 rows; train 8,659 normal; test 962 normal and 1,200 anomalous; per-object counts in `configs/datasets.toml`. Archive: 1,929,840,640 bytes, CC BY 4.0. Not downloaded.
+Verified from `split_csv/1cls.csv` (SHA-256 `a48557e6…2995`): 10,821 rows; train 8,659 normal; test 962 normal and 1,200 anomalous; per-object counts in `configs/datasets.toml`. CC BY 4.0.
+
+**Downloaded and verified** (29 December 2026) at `C:\datasets\LightShift-PatchCore\VisA` (outside Git): archive `VisA_20220922.tar`, 1,929,840,640 bytes (equal to the server's size), SHA-256 `2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362` (no published hash to compare with); 12,122 entries, none with an absolute or `..` path. `python experiments/verify_datasets.py visa`: **PASS**. The archive's own `split_csv/1cls.csv` has the same SHA-256 as the GitHub copy, all files it lists exist, and the 12 per-object counts match ([visa_check.json](../results/datasets/visa_check.json)). The archive is kept in `VisA\_archive\`; C: has 18.4 GB free after extraction.
 
 ### 5.3 M2AD: naming and official split (verified from the official metadata)
 

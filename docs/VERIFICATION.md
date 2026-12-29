@@ -98,7 +98,7 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | VisA official split | user (M2 prep) | count of `split_csv/1cls.csv` (SHA-256 `a48557e6…2995`); `test_visa_counts_add_up_to_the_split_csv_totals` | 8,659 / 962 / 1,200; per-object counts in `configs/datasets.toml` | PASS |
 | MVTec AD official split | user (M2 prep) | reference `MVTecDataset` code | folder split (train/good, test/<type>, ground_truth). Per-category counts: no primary source readable today | NOT VERIFIED |
 | Dataset verifier | user (M2 prep) | `experiments/verify_datasets.py`; `VerifierTests` (4) | fake MVTec, VisA and M2AD folders: missing masks, missing files and a wrong split hash are reported; no root → NOT RUN | PASS |
-| Datasets present on this machine | — | `verify_datasets.py` for mvtec_ad, visa and m2ad | no root set | NOT RUN |
+| Datasets present on this machine | — | `verify_datasets.py` for mvtec_ad, visa and m2ad | see the VisA row of the review section; MVTec AD and M2AD not downloaded | NOT RUN (MVTec AD, M2AD) |
 | CI green on GitHub, commit `7442aaf` (milestone 2 preparation) | 07 | GitHub Actions `verify.yml`, [run 52545276940](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52545276940) | job `test` success, 14:49:28–14:51:38 UTC; all 6 steps success | PASS |
 
 ## Milestone 2 preparation review (CPU, storage, protocol v2.2 proposal)
@@ -112,3 +112,5 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | View 000 and illumination 01 confirmed in the metadata | review | `test_view_and_illuminations_exist_in_the_metadata` | all specimens have `A000_I01`; 31–50 visible defective specimens per category in view 000 | PASS |
 | Protocol v2.2 prepared for review, v2.1 still frozen | review | `ProtocolV22ProposalTests` (5) | `status = "proposed"`; v2.1 hash check passes; n = 20 valid in all 10 categories under the proposed minimums; n = 30 and 50 NOT RUN | PASS |
 | Protocol v2.2 approved and frozen | review | — | waiting for review | NOT RUN |
+| VisA downloaded to the approved path and verified | review | `python experiments/verify_datasets.py visa` | archive 1,929,840,640 bytes, SHA-256 `2eb8690c…f362`; split CSV hash equal to the GitHub copy; all listed files present; 12 per-object counts match — [visa_check.json](../results/datasets/visa_check.json) | PASS |
+| CI green on GitHub, commit `be70117` | 07 | GitHub Actions `verify.yml`, [run 52549194365](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52549194365) | job `test` success, 15:10:51–15:12:59 UTC; all 6 steps success | PASS |
