@@ -126,6 +126,8 @@ Everything not listed was left at the authors' command-line default: batch size 
 
 Redaction: in `summary.json` and the two console logs, the Windows user folder is written `%USERPROFILE%`; nothing else was changed. The unredacted originals are kept outside the repository, in `%USERPROFILE%\lightshift-ref\diagnostic_originals\`, with SHA-256 `5b30ab59…228a` (summary.json), `4145c5ad…0c14` (console_attempt1), `fbabbf29…ba5b` (console_attempt2).
 
+CI: GitHub Actions `verify.yml` on `c669d45`, [run 52581789484](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52581789484), success. Regression suite locally: 121 tests OK, 2 skipped.
+
 ## 8. Reproduce
 
 ```powershell
