@@ -1,0 +1,210 @@
+{
+  "source": "https://huggingface.co/datasets/Darren1988/M2AD",
+  "categories": {
+    "Bird": {
+      "zip_bytes": 15506344175,
+      "range_requests": 4,
+      "files": 12910,
+      "images": 12000,
+      "masks": 455,
+      "other_files": {
+        ".png": 455
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Car": {
+      "zip_bytes": 16318099753,
+      "range_requests": 4,
+      "files": 12970,
+      "images": 12000,
+      "masks": 485,
+      "other_files": {
+        ".png": 485
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Cube": {
+      "zip_bytes": 17628365529,
+      "range_requests": 3,
+      "files": 13106,
+      "images": 12000,
+      "masks": 553,
+      "other_files": {
+        ".png": 553
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Dice": {
+      "zip_bytes": 16681648758,
+      "range_requests": 3,
+      "files": 12778,
+      "images": 11880,
+      "masks": 449,
+      "other_files": {
+        ".png": 449
+      },
+      "specimens": {
+        "Good": 49,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Doll": {
+      "zip_bytes": 16835932455,
+      "range_requests": 3,
+      "files": 13002,
+      "images": 12000,
+      "masks": 501,
+      "other_files": {
+        ".png": 501
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Holder": {
+      "zip_bytes": 17471748248,
+      "range_requests": 4,
+      "files": 12834,
+      "images": 11880,
+      "masks": 477,
+      "other_files": {
+        ".png": 477
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 49
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Motor": {
+      "zip_bytes": 14955220087,
+      "range_requests": 3,
+      "files": 13200,
+      "images": 12000,
+      "masks": 600,
+      "other_files": {
+        ".png": 600
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Ring": {
+      "zip_bytes": 16564602406,
+      "range_requests": 4,
+      "files": 13096,
+      "images": 12000,
+      "masks": 548,
+      "other_files": {
+        ".png": 548
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Teapot": {
+      "zip_bytes": 15758841927,
+      "range_requests": 3,
+      "files": 13014,
+      "images": 12000,
+      "masks": 507,
+      "other_files": {
+        ".png": 507
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    },
+    "Tube": {
+      "zip_bytes": 16709077850,
+      "range_requests": 4,
+      "files": 13010,
+      "images": 12000,
+      "masks": 505,
+      "other_files": {
+        ".png": 505
+      },
+      "specimens": {
+        "Good": 50,
+        "NG": 50
+      },
+      "images_not_in_metadata": [],
+      "images_not_in_metadata_count": 0,
+      "metadata_images_missing_from_zip": 0,
+      "masks_not_in_metadata_count": 0,
+      "metadata_masks_missing_from_zip": 0,
+      "specimens_not_in_metadata": []
+    }
+  },
+  "totals": {
+    "images": 119760,
+    "specimens_Good": 499,
+    "specimens_NG": 499
+  }
+}

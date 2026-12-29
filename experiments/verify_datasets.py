@@ -5,7 +5,8 @@
     python experiments/verify_datasets.py m2ad     [--root PATH] [--meta meta_unsupervised.json]
 
 The root defaults to the environment variable named in configs/datasets.toml
-(MVTEC_AD_ROOT, VISA_ROOT, M2AD_ROOT). With no root the status is NOT RUN.
+(MVTEC_AD_ROOT, VISA_ROOT, M2AD_ROOT), then to its default_root. With no
+existing root the status is NOT RUN.
 No image is decoded: only names, counts and the split files are checked.
 Exit code: 0 for PASS or NOT RUN, 1 for FAIL.
 """
@@ -137,6 +138,12 @@ def verify_m2ad(root, config, meta_path=None):
     return {"metadata_sha256": digest, "categories": categories, "present": present}, problems
 
 
+def dataset_root(config):
+    """Environment variable first, then default_root; None when neither is set."""
+    value = os.environ.get(config["root_env"]) or config.get("default_root") or ""
+    return Path(value) if value else None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("dataset", choices=["mvtec_ad", "visa", "m2ad"])
@@ -146,7 +153,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     with open(DATASETS_TOML, "rb") as handle:
         config = tomllib.load(handle)[args.dataset]
-    root = args.root or (Path(os.environ[config["root_env"]]) if os.environ.get(config["root_env"]) else None)
+    root = args.root or dataset_root(config)
     report = {"dataset": config["name"], "root_env": config["root_env"]}
     if root is None or not root.is_dir():
         report.update({"root": str(root) if root else None, "status": "NOT RUN",

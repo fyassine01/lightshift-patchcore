@@ -152,3 +152,25 @@ def group_counts(rows) -> dict:
         counts[r["group"]]["images"] += 1
         counts[r["group"]]["scenes"].add(r["scene_id"])
     return {g: {"images": v["images"], "scenes": len(v["scenes"])} for g, v in counts.items()}
+
+
+def specimen_feasibility(n_specimens: int, budget: int, *, pool_extra: int = 10,
+                         source_calibration_min: int = 9, bank_min: int = 5, test_min: int = 5) -> dict:
+    """Can one category supply disjoint specimen groups for budget n?
+
+    Groups, disjoint by specimen: bank, source calibration, target pool
+    (n + pool_extra specimens, protocol rule) and test normals. The bank and
+    the test normals share what is left after the pool and the source
+    calibration. Returns the sizes and whether every minimum is met; an
+    infeasible cell is reported NOT RUN, never run with smaller groups.
+    """
+    pool = budget + pool_extra
+    left = n_specimens - pool - source_calibration_min
+    valid = left >= bank_min + test_min
+    bank = max(bank_min, left // 2) if valid else None
+    return {
+        "budget": budget, "specimens": n_specimens, "target_pool": pool,
+        "source_calibration": source_calibration_min, "left_for_bank_and_test": left,
+        "valid": valid, "bank": bank, "test_normals": (left - bank) if valid else None,
+        "status": "RUN" if valid else "NOT RUN (too few specimens)",
+    }

@@ -2,7 +2,7 @@
 
 Updated at the end of each milestone. PASS = the command was run and gave the evidence shown. FAIL = run, did not meet the requirement. NOT RUN = not executed yet; no result is claimed.
 
-Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **99 tests, 97 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). Earlier: 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
+Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **106 tests, 104 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). Earlier: 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
 
 ## Milestone 0: audit
 
@@ -100,3 +100,15 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | Dataset verifier | user (M2 prep) | `experiments/verify_datasets.py`; `VerifierTests` (4) | fake MVTec, VisA and M2AD folders: missing masks, missing files and a wrong split hash are reported; no root → NOT RUN | PASS |
 | Datasets present on this machine | — | `verify_datasets.py` for mvtec_ad, visa and m2ad | no root set | NOT RUN |
 | CI green on GitHub, commit `7442aaf` (milestone 2 preparation) | 07 | GitHub Actions `verify.yml`, [run 52545276940](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52545276940) | job `test` success, 14:49:28–14:51:38 UTC; all 6 steps success | PASS |
+
+## Milestone 2 preparation review (CPU, storage, protocol v2.2 proposal)
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| Gate runner: authors' configuration, categories one after another, runtime, peak RAM, environment, commit, raw scores | review | `experiments/reproduce_patchcore.py`; `ReproductionRunnerTests` (2) | fake data, random weights: `scores.csv` with image IDs, `record.json` with commit, config hash, image IDs, runtimes, peak RAM; random weights never give a verdict; missing root → NOT RUN | PASS |
+| Peak RAM measurement | review | `peak_rss_bytes()` | a 200 MB allocation raises the peak by 200.0 MB | PASS |
+| PatchCore gate on MVTec AD: screw, pill, capsule | 08; review | `python experiments/reproduce_patchcore.py` | `C:\datasets\LightShift-PatchCore\MVTec-AD` not found (licence acceptance pending) — `results/reproduction/gate.json` | NOT RUN |
+| M2AD 998 vs 999 specimens resolved | review | `experiments/list_m2ad_archives.py`; `test_release_listing_matches_metadata` | 10 zip tables of contents (HTTP range requests) = metadata, 998 specimens, 119,760 images; paper counts consistent with one missing defective specimen — [archive_listing.json](../results/m2ad_metadata/archive_listing.json) | PASS |
+| View 000 and illumination 01 confirmed in the metadata | review | `test_view_and_illuminations_exist_in_the_metadata` | all specimens have `A000_I01`; 31–50 visible defective specimens per category in view 000 | PASS |
+| Protocol v2.2 prepared for review, v2.1 still frozen | review | `ProtocolV22ProposalTests` (5) | `status = "proposed"`; v2.1 hash check passes; n = 20 valid in all 10 categories under the proposed minimums; n = 30 and 50 NOT RUN | PASS |
+| Protocol v2.2 approved and frozen | review | — | waiting for review | NOT RUN |

@@ -1,5 +1,6 @@
-# Datasets for milestone 2 onward. Paths are not stored here: each root is
-# read from the environment variable named by root_env. Check a copy with
+# Datasets for milestone 2 onward. Each root is read from the environment
+# variable named by root_env, else from default_root (approved in the
+# milestone 2 preparation review). Datasets stay outside Git. Check a copy with
 #   python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>
 # Nothing in this file is a result. Counts marked "verified" were counted
 # by our own scripts from the official split files named next to them.
@@ -7,6 +8,7 @@
 [mvtec_ad]
 name = "MVTec AD"
 root_env = "MVTEC_AD_ROOT"
+default_root = "C:/datasets/LightShift-PatchCore/MVTec-AD"
 url = "https://www.mvtec.com/company/research/datasets/mvtec-ad"
 licence = "CC BY-NC-SA 4.0 (non-commercial; do not redistribute in this repository or in Docker images)"
 official_split = "folders: <category>/train/good is the training set; <category>/test/<type> is the test set; masks in <category>/ground_truth/<type>/<name>_mask.png"
@@ -16,6 +18,7 @@ per_category_counts = "NOT VERIFIED: no primary source could be read (Springer 5
 [visa]
 name = "VisA"
 root_env = "VISA_ROOT"
+default_root = "C:/datasets/LightShift-PatchCore/VisA"
 url = "https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar"
 archive_bytes = 1929840640
 licence = "CC BY 4.0"
@@ -42,6 +45,7 @@ pipe_fryum = [450, 50, 100]
 [m2ad]
 name = "M2AD (Multi-View Multi-Illumination Anomaly Detection)"
 root_env = "M2AD_ROOT"
+default_root = ""   # not on C: (review decision); set M2AD_ROOT to another drive
 url = "https://huggingface.co/datasets/Darren1988/M2AD"
 licence = "apache-2.0 on the Hugging Face card; no licence stated in the authors' paper or code"
 archive_note = "one zip per category, about 15-18 GB each, about 164 GB in total"

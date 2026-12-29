@@ -1,7 +1,9 @@
 # Milestone 2 preparation
 
 Status on 29 December 2026, branch `milestone-2-prep` (from the protocol freeze `5152ec1`).
-This is **preparation only**. No dataset is on this machine, no PatchCore model was trained on real images, and **the reproduction gate is NOT RUN**. Milestone 2 is not claimed.
+This is **preparation only**. MVTec AD is not on this machine, no PatchCore model was trained on real images, and **the reproduction gate is NOT RUN**. Milestone 2 is not claimed.
+
+Review of 29 December 2026: CPU reproduction and storage approved (§8). No competing method is run before the gate passes.
 
 ## 1. Hardware (measured on this machine)
 
@@ -15,7 +17,7 @@ This is **preparation only**. No dataset is on this machine, no PatchCore model 
 
 Measured cost, synthetic images only (`results/patchcore_reference/check.json`): building a bank from 6 images (4,704 patches, 1 % coreset) took 2.1–2.6 s on 4 threads. A bank before the coreset holds 784 × 1024 float32 per training image = 3,211,264 bytes (3.2 MB) per image. These are measurements and arithmetic, not results.
 
-Consequences, to be confirmed by you (section 8):
+Decisions (review, 29 December 2026): the gate runs on this CPU, screw, pill and capsule one after another; datasets live under `C:\datasets\LightShift-PatchCore\`, outside Git; M2AD is not downloaded onto C:.
 - 22.9 GB free is enough for VisA (archive 1.93 GB) and MVTec AD, but **not** for one M2AD category (one zip is about 15–18 GB, plus its extracted files).
 - An M2AD category has 3,600 training images over all views and lightings (11.6 GB of features before the coreset). Our single-view protocol uses one view, i.e. 1/12 of that.
 
@@ -85,6 +87,17 @@ Source: arXiv 2106.08265v2, PDF SHA-256 `371ef2388859aa2a102442c37f55cc6f4a87350
 
 Gate (`lightshift.reproduction.gate_verdict`): PASS only if all three are measured, each is within ± 2 points and the mean of the three is within ± 1 point. A missing category gives NOT RUN. Paper settings stated in the PDF: resize 256, centre crop 224, no augmentation, WideResNet50 blocks 2 and 3, faiss; MVTec AD has 5,354 images, 1,725 in the test set (paper, experiments section, "Datasets").
 
+### 4.1 Gate runner
+
+Command: `python experiments/reproduce_patchcore.py` (root from `MVTEC_AD_ROOT`, else `C:/datasets/LightShift-PatchCore/MVTec-AD`). It checks the folder structure, refuses an uncommitted working tree, then runs each category in its own process, one after another, with the authors' configuration (`PatchCoreConfig()` defaults, seed 0; seeding, backbone construction and DataLoader in the reference order). Per category, under `results/reproduction/<category>/`:
+
+- `scores.csv`: raw image scores with image IDs, defect type and label, no threshold;
+- `record.json`: commit and dirty flag, configuration and its SHA-256, seed, image IDs of bank and test, package versions, hardware, runtimes (train embedding, coreset, test scoring, per-image mean and p95), **peak RAM** of the process, bank size and bytes, metrics.
+
+`results/reproduction/gate.json` gives PASS / FAIL / NOT RUN per category and overall. Image AUROC (our `metrics.auroc`, ×100) decides. Pixel AUROC and AU-PRO@0.30 are secondary (all test images; a mask pixel is defective when its value is 1 after resizing, the reference's int cast).
+
+**Current result: NOT RUN for screw, pill and capsule** (`dataset root not found: C:\datasets\LightShift-PatchCore\MVTec-AD`). Smoke test on synthetic data with random weights: `ReproductionRunnerTests` (raw scores, record, peak RAM, no verdict from random weights).
+
 ## 5. Datasets
 
 Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datasets.toml](../configs/datasets.toml)). Check a copy with `python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>`. Today every check is **NOT RUN**: no root is set.
@@ -92,6 +105,7 @@ Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datas
 ### 5.1 MVTec AD (gate)
 
 - Licence: CC BY-NC-SA 4.0 (MVTec page). The download needs your acceptance of the licence on mvtec.com; the data must not go into this repository or a Docker image.
+- Location (approved): `C:\datasets\LightShift-PatchCore\MVTec-AD\<category>\...`. **Not downloaded**: waiting for your licence acceptance.
 - Official split: the folders. `<category>/train/good` is training; `<category>/test/<type>` is test; masks are `ground_truth/<type>/<name>_mask.png`. This is what the reference `MVTecDataset` reads.
 - Per-category counts: **NOT VERIFIED**. No primary source could be read today (Springer 503 three times, CVF 403). The verifier counts the files and checks the paper totals (5,354 / 1,725) when all 15 categories are present.
 
@@ -114,9 +128,9 @@ Source: `jsons.zip` from the Hugging Face dataset (1,100,022 bytes, SHA-256 `bbe
 | Totals | train 35,880 images (299 specimens); test 24,000 normal (200 specimens) and 59,880 defective (499 specimens) |
 
 Facts that matter for our single-view cross-illumination protocol:
-1. **The metadata has 119,760 images and 998 specimens; the paper says 119,880 and 999.** Dice normal specimen `033` is absent from both splits, and Holder has 49 defective specimens instead of 50. To be checked against the image zips once downloaded.
+1. **The release has 998 specimens and 119,760 images; the paper says 999 and 119,880.** Checked against the zips themselves: their tables of contents, read with HTTP range requests (`experiments/list_m2ad_archives.py`, [archive_listing.json](../results/m2ad_metadata/archive_listing.json)), list exactly the metadata's images and masks. Dice has 49 normal specimens (`033` absent), Holder 49 defective ones. The paper's image counts are consistent with one missing defective specimen (details: [PROTOCOL_v2.2_PROPOSAL.md](PROTOCOL_v2.2_PROPOSAL.md) §4).
 2. **`image_anomaly` depends on the view.** Inside a defective specimen, the views where the defect is not visible have `image_anomaly = 0` (e.g. Bird: 1,450 of 6,000 defective-specimen images). It never changes across illuminations.
-3. **`detectable` depends on the illumination.** For 1,396 (specimen, view) pairs it is true under some lightings and false under others. Illumination 07 has the most non-detectable images (863).
+3. **`detectable` depends on the illumination.** For 1,396 (specimen, view) pairs it is true under some lightings and false under others. Illumination 07 has the most non-detectable images (863). Caveat: 94 % of abnormal images are flagged detectable in the release against about 75 % in the paper, and the authors' code sets the flag to true by default (proposal §3).
 4. **Normal specimens are few.** Each category has 49–50. Bank, source calibration, target pool and test are disjoint by specimen, and the target pool needs n + 10 specimens (PROTOCOL.md §4). Specimens left for bank + source calibration + test normals: n = 10 → 30; n = 20 → 20; n = 30 → 10; n = 50 → impossible (the cell is NOT RUN by the frozen rule).
 
 ## 6. What was run for this preparation
@@ -125,22 +139,26 @@ Facts that matter for our single-view cross-illumination protocol:
 |---|---|---|
 | Reference equivalence | `experiments/check_patchcore_reference.py` | PASS (section 3.1) |
 | M2AD metadata | `experiments/inspect_m2ad_metadata.py` | all name, field and split checks true |
-| Unit tests | `python -m unittest discover -s tests -t .` | 99 tests: 97 pass, 2 skipped (MVTec data; reference clone). With the clone: 98 pass, 1 skipped |
+| Unit tests | `python -m unittest discover -s tests -t .` | 106 tests: 104 pass, 2 skipped (MVTec data; reference clone). With the clone, the equivalence test passes too |
 | Paper targets | `pdftotext -raw` on the v2 PDF | Table S1 1 % row read |
+| M2AD zip listings | `experiments/list_m2ad_archives.py` | 10 archives, 3–4 range requests each: listings equal the metadata |
+| Gate runner | `experiments/reproduce_patchcore.py` | NOT RUN: MVTec AD not downloaded |
 
 ## 7. NOT RUN
 
 - PatchCore on MVTec AD screw, pill, capsule (the gate), and on the other 12 categories.
-- Any download of MVTec AD, VisA or M2AD images.
-- `verify_datasets.py` on a real copy of any dataset.
+- Any competing method (review: not before the gate passes).
+- Any download of MVTec AD or M2AD images.
+- `verify_datasets.py` on a real copy of MVTec AD or M2AD.
 
-## 8. Decisions needed before any full run
+## 8. Decisions
 
-1. **Hardware**: confirm that the gate runs on this CPU (no GPU), or name the GPU machine.
-2. **Dataset paths**: where to store MVTec AD (needs your licence acceptance) and VisA; the drive must have room.
-3. **M2AD scope**: the full dataset (about 164 GB) does not fit on C:. Which categories, and on which drive?
-4. **M2AD protocol details**, not fixed in protocol v2.1, to decide before seeing M2AD results (a v2.2 change):
-   - which view and which reference illumination;
-   - the label of a defective specimen's image in a view where the defect is not visible (`image_anomaly = 0`): normal, excluded, or defective;
-   - whether recall is also reported on `detectable = true` images only;
-   - how the specimens left after the target pool are shared between bank, source calibration and test (section 5.3, item 4).
+Taken (review, 29 December 2026):
+1. Hardware: the Ryzen 5 CPU, categories one after another, authors' configuration, runtime, peak RAM, environment and commit recorded.
+2. Paths: MVTec AD `C:\datasets\LightShift-PatchCore\MVTec-AD`, VisA `C:\datasets\LightShift-PatchCore\VisA`, outside Git. M2AD not on C:.
+3. M2AD rules: written as protocol v2.2, **proposed** for review in [PROTOCOL_v2.2_PROPOSAL.md](PROTOCOL_v2.2_PROPOSAL.md) (one view `000`, reference illumination `01`, detectable defects as primary recall population, all-defect recall separately, invisible defects never in FPR, specimen-level independence, n = 20 only where valid, infeasible cells NOT RUN, 998 vs 999 resolved).
+
+Open:
+1. Download of MVTec AD after your licence acceptance.
+2. Review of protocol v2.2, in particular its §3: the `detectable` flag, the reading of "all-defect recall", the minimum bank and test sizes.
+3. A drive other than C: for M2AD (one category: about 15–18 GB zipped).

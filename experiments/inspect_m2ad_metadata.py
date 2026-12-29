@@ -130,6 +130,36 @@ def summarise(meta):
     return out
 
 
+def per_view(meta):
+    """For each view and category: defective specimens whose defect is visible
+    in that view, and detectable / visible images under each illumination.
+
+    Metadata only: used to check that a fixed view leaves defects to detect
+    in every category. No detection result is involved.
+    """
+    table = {}
+    for category, records in meta["test"].items():
+        for record in records:
+            if record["object_anomaly"] != 1:
+                continue
+            view = table.setdefault(record["view"], {}).setdefault(category, {
+                "visible_specimens": set(), "visible_images": Counter(), "detectable_images": Counter()})
+            if record["image_anomaly"] == 1:
+                view["visible_specimens"].add(record["object_name"])
+                view["visible_images"][record["illumination"]] += 1
+                view["detectable_images"][record["illumination"]] += record["detectable"] is True
+    out = {}
+    for v, cats in sorted(table.items()):
+        out[v] = {}
+        for c, e in sorted(cats.items()):
+            out[v][c] = {
+                "visible_defective_specimens": len(e["visible_specimens"]),
+                "detectable_min_over_illuminations": min(e["detectable_images"].values()) if e["detectable_images"] else 0,
+                "detectable_by_illumination": dict(sorted(e["detectable_images"].items())),
+            }
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("meta", type=Path)
@@ -139,6 +169,7 @@ def main():
         meta = json.load(handle)
     summary = {"source_file": args.meta.name, "source_sha256": sha256(args.meta)}
     summary.update(summarise(meta))
+    summary["per_view"] = per_view(meta)
     text = json.dumps(summary, indent=2, sort_keys=False)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

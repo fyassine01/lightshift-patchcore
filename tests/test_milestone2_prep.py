@@ -155,5 +155,88 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(json.loads(buffer.getvalue())["status"], "NOT RUN")
 
 
+class ProtocolV22ProposalTests(unittest.TestCase):
+    def setUp(self):
+        with open(ROOT / "configs" / "protocol_v2.2_proposal.toml", "rb") as handle:
+            self.proposal = tomllib.load(handle)
+        self.summary = json.loads((ROOT / "results" / "m2ad_metadata" / "summary.json").read_text(encoding="utf-8"))
+
+    def test_is_a_proposal_and_v21_stays_frozen(self):
+        from lightshift.config import check_frozen, load_protocol
+        self.assertEqual((self.proposal["version"], self.proposal["status"]), ("2.2", "proposed"))
+        frozen = load_protocol()
+        self.assertEqual((frozen["version"], frozen["status"]), ("2.1", "frozen"))
+        check_frozen(frozen)
+
+    def test_view_and_illuminations_exist_in_the_metadata(self):
+        m = self.proposal["m2ad"]
+        self.assertIn(m["view"], self.summary["views"])
+        self.assertIn(m["reference_illumination"], self.summary["illuminations"])
+        self.assertNotIn(m["reference_illumination"], m["target_illuminations"])
+        self.assertEqual(sorted(m["target_illuminations"] + [m["reference_illumination"]]), self.summary["illuminations"])
+        per_view = self.summary["per_view"][m["view"]]
+        self.assertEqual(sorted(per_view), sorted(self.summary["categories"]))
+        self.assertTrue(all(v["visible_defective_specimens"] > 0 for v in per_view.values()))
+
+    def test_main_budget_is_feasible_in_every_category(self):
+        from lightshift.splits import specimen_feasibility
+        g = self.proposal["m2ad"]["groups"]
+        for category, entry in self.summary["categories"].items():
+            n_normal = entry["normal_specimens_total"]
+            cell = specimen_feasibility(n_normal, g["main_budget"], pool_extra=g["target_pool_extra"],
+                                        source_calibration_min=g["source_calibration_min"],
+                                        bank_min=g["bank_min"], test_min=g["test_normals_min"])
+            self.assertTrue(cell["valid"], category)
+            self.assertEqual(cell["bank"] + cell["test_normals"] + cell["target_pool"] + cell["source_calibration"],
+                             n_normal, category)
+
+    def test_feasibility_rule(self):
+        from lightshift.splits import specimen_feasibility
+        self.assertEqual((specimen_feasibility(50, 10)["bank"], specimen_feasibility(50, 10)["test_normals"]), (10, 11))
+        self.assertEqual((specimen_feasibility(49, 20)["bank"], specimen_feasibility(49, 20)["test_normals"]), (5, 5))
+        self.assertEqual(specimen_feasibility(50, 30)["status"], "NOT RUN (too few specimens)")
+        self.assertFalse(specimen_feasibility(50, 50)["valid"])
+
+    def test_release_listing_matches_metadata(self):
+        listing = json.loads((ROOT / "results" / "m2ad_metadata" / "archive_listing.json").read_text(encoding="utf-8"))
+        self.assertEqual(listing["totals"], {"images": 119760, "specimens_Good": 499, "specimens_NG": 499})
+        for entry in listing["categories"].values():
+            self.assertEqual(entry["images_not_in_metadata_count"], 0)
+            self.assertEqual(entry["metadata_images_missing_from_zip"], 0)
+            self.assertEqual(entry["metadata_masks_missing_from_zip"], 0)
+
+
+class ReproductionRunnerTests(unittest.TestCase):
+    def test_missing_root_gives_not_run_for_every_category(self):
+        from experiments import reproduce_patchcore as rp
+        with tempfile.TemporaryDirectory() as tmp:
+            gate = rp.drive(Path(tmp) / "absent", ["screw", "pill", "capsule"], 0, True, Path(tmp) / "out", True)
+            self.assertEqual(gate["verdict"]["status"], "NOT RUN")
+            self.assertEqual({v["status"] for v in gate["categories"].values()}, {"NOT RUN"})
+            self.assertTrue((Path(tmp) / "out" / "gate.json").exists())
+
+    def test_runner_on_fake_data_saves_raw_scores_and_never_gives_a_verdict(self):
+        from experiments import reproduce_patchcore as rp
+        from experiments.check_patchcore_reference import make_fake_mvtec
+        with tempfile.TemporaryDirectory() as tmp:
+            root, cat = make_fake_mvtec(Path(tmp) / "data", n_train=4, n_test_good=2, n_test_bad=2)
+            (root / cat).rename(root / "screw")
+            out = Path(tmp) / "out"
+            gate = rp.drive(root, ["screw"], 0, False, out, True)
+            self.assertEqual(gate["verdict"]["status"], "NOT RUN")
+            self.assertIn("random weights", gate["verdict"]["note"])
+            with open(out / "screw" / "scores.csv", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(len(rows), 4)
+            self.assertEqual(sorted({r["label"] for r in rows}), ["0", "1"])
+            self.assertTrue(rows[0]["image_id"].startswith("screw/test/"))
+            record = json.loads((out / "screw" / "record.json").read_text(encoding="utf-8"))
+            self.assertEqual(record["extra"]["bank"]["bank_size"], int(4 * 784 * 0.01))
+            self.assertGreater(record["extra"]["peak_rss_bytes"], 0)
+            self.assertEqual(record["group_sizes"], {"bank": 4, "test": 4})
+            self.assertIn("commit", record["git"])
+            self.assertIn("image_auroc_pct", record["extra"]["metrics"])
+
+
 if __name__ == "__main__":
     unittest.main()

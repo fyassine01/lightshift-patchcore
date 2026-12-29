@@ -1,0 +1,56 @@
+{
+  "date_utc": "2026-12-29T15:05:56Z",
+  "git": {
+    "commit": "932cc4637465eea8f421bb007ba9cfff5ab969e9",
+    "dirty": true
+  },
+  "dataset_root": "C:\\datasets\\LightShift-PatchCore\\MVTec-AD",
+  "categories": {
+    "screw": {
+      "status": "NOT RUN",
+      "reason": "dataset root not found: C:\\datasets\\LightShift-PatchCore\\MVTec-AD"
+    },
+    "pill": {
+      "status": "NOT RUN",
+      "reason": "dataset root not found: C:\\datasets\\LightShift-PatchCore\\MVTec-AD"
+    },
+    "capsule": {
+      "status": "NOT RUN",
+      "reason": "dataset root not found: C:\\datasets\\LightShift-PatchCore\\MVTec-AD"
+    }
+  },
+  "seed": 0,
+  "pretrained_weights": true,
+  "verdict": {
+    "rows": [
+      {
+        "category": "screw",
+        "target": 96.4,
+        "measured": null,
+        "gap": null,
+        "status": "NOT RUN"
+      },
+      {
+        "category": "pill",
+        "target": 97.0,
+        "measured": null,
+        "gap": null,
+        "status": "NOT RUN"
+      },
+      {
+        "category": "capsule",
+        "target": 98.0,
+        "measured": null,
+        "gap": null,
+        "status": "NOT RUN"
+      }
+    ],
+    "mean_gap": null,
+    "status": "NOT RUN",
+    "missing": [
+      "screw",
+      "pill",
+      "capsule"
+    ]
+  }
+}
