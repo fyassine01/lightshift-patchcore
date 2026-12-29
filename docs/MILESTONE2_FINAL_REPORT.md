@@ -127,7 +127,7 @@ Every record names commit `9a32beef863f8dd3c03d3033c260587cff6e80e9` with `dirty
 | Frozen protocols | `PROTOCOL.md`, `protocol.toml`, `protocol_v2.2.toml`, `reproduction.toml`: no difference from `protocol-v2.2-frozen`; tags `protocol-v2.1-frozen` → `5152ec1`, `protocol-v2.2-frozen` → `9cfb034` |
 | Code and configuration | no change in `src/`, `experiments/`, `configs/` since `9a854b8` |
 | main | `733f2c4`, untouched |
-| CI | see [VERIFICATION.md](VERIFICATION.md), milestone 2 gate section |
+| CI | GitHub Actions `verify.yml` on `9122dec` (gate results): [run 52572642307](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52572642307), success |
 
 ## 8. Reproduce
 
