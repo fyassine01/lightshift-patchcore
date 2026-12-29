@@ -127,3 +127,4 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | M2AD experiments blocked | review 12 | `require_m2ad_unblocked`; `test_m2ad_experiments_are_blocked` | refused: no gate file, gate NOT RUN, random weights, VisA selection missing; refused for the repository today | PASS |
 | Authors contacted for detectability files | review 3 | [M2AD_AUTHOR_REQUEST.md](M2AD_AUTHOR_REQUEST.md) | draft written; sending is for the team | NOT RUN |
 | CPU gate on screw, pill, capsule | review | `python experiments/reproduce_patchcore.py` | MVTec AD not at the approved path | NOT RUN |
+| CI green on GitHub, v2.2 freeze commit `9cfb034` | 07 | GitHub Actions `verify.yml`, [run 52552307142](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52552307142) | job `test` success, 15:26:59–15:29:42 UTC; all 6 steps success | PASS |
