@@ -155,47 +155,72 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(json.loads(buffer.getvalue())["status"], "NOT RUN")
 
 
-class ProtocolV22ProposalTests(unittest.TestCase):
+class ProtocolV22Tests(unittest.TestCase):
     def setUp(self):
-        with open(ROOT / "configs" / "protocol_v2.2_proposal.toml", "rb") as handle:
-            self.proposal = tomllib.load(handle)
+        from lightshift.config import load_protocol
+        self.protocol = load_protocol()
+        self.m2ad = self.protocol["m2ad"]
         self.summary = json.loads((ROOT / "results" / "m2ad_metadata" / "summary.json").read_text(encoding="utf-8"))
 
-    def test_is_a_proposal_and_v21_stays_frozen(self):
-        from lightshift.config import check_frozen, load_protocol
-        self.assertEqual((self.proposal["version"], self.proposal["status"]), ("2.2", "proposed"))
-        frozen = load_protocol()
-        self.assertEqual((frozen["version"], frozen["status"]), ("2.1", "frozen"))
-        check_frozen(frozen)
+    def test_v22_frozen_and_v21_unchanged(self):
+        from lightshift.config import PROTOCOL_V21_LOCK, PROTOCOL_V21_TOML, check_frozen, check_v21_preserved
+        self.assertEqual((self.protocol["version"], self.protocol["status"]), ("2.2", "frozen"))
+        self.assertEqual(check_frozen(self.protocol)["tag"], "protocol-v2.2-frozen")
+        check_v21_preserved(self.protocol)
+        with open(PROTOCOL_V21_TOML, "rb") as handle:
+            v21 = tomllib.load(handle)
+        self.assertEqual(check_frozen(v21, PROTOCOL_V21_LOCK)["protocol_sha256"],
+                         "2b07012e3768b91d733f9f586c8fd739b267feedd20ea71ceb1c05b6381e9588")
+
+    def test_a_changed_v21_value_is_refused(self):
+        import copy
+        from lightshift.config import check_v21_preserved
+        edited = copy.deepcopy(self.protocol)
+        edited["acceptance"]["engineering_margin"] = 0.03
+        with self.assertRaises(ValueError):
+            check_v21_preserved(edited)
+
+    def test_review_amendments(self):
+        from lightshift.config import check_m2ad
+        m = self.m2ad
+        self.assertEqual((m["view"], m["reference_illumination"]), ("000", "01"))
+        self.assertIn("index only", m["reference_illumination_note"])
+        self.assertEqual(m["metrics"]["primary"], "view_visible_defect_recall")
+        self.assertEqual(m["metrics"]["secondary"], "release_detectable_flag")
+        self.assertEqual(m["metrics"]["diagnostic"], "all_specimen_end_to_end_recall")
+        self.assertIn("never in the FPR population", m["metrics"]["invisible"])
+        self.assertIn("LOW SAMPLE", m["metrics"]["fpr_reporting"])
+        g = m["groups"]
+        self.assertEqual((g["bank_min"], g["source_calibration_min"], g["target_pool_extra"], g["test_normals_min"]), (5, 9, 10, 5))
+        self.assertEqual((g["main_budget"], g["exploratory_budgets"]), (20, [10]))
+        self.assertIn("INFERENCE", m["release_gap"])
+        self.assertIn("not M2AD-Invariant", m["not_the_official_benchmark"])
+        import copy
+        for key, value in (("bank_min", 4), ("test_normals_min", 3), ("main_budget", 10)):
+            edited = copy.deepcopy(self.protocol)
+            edited["m2ad"]["groups"][key] = value
+            with self.assertRaises(ValueError, msg=key):
+                check_m2ad(edited)
 
     def test_view_and_illuminations_exist_in_the_metadata(self):
-        m = self.proposal["m2ad"]
-        self.assertIn(m["view"], self.summary["views"])
-        self.assertIn(m["reference_illumination"], self.summary["illuminations"])
-        self.assertNotIn(m["reference_illumination"], m["target_illuminations"])
-        self.assertEqual(sorted(m["target_illuminations"] + [m["reference_illumination"]]), self.summary["illuminations"])
-        per_view = self.summary["per_view"][m["view"]]
+        self.assertIn(self.m2ad["view"], self.summary["views"])
+        self.assertEqual(sorted(self.m2ad["target_illuminations"] + [self.m2ad["reference_illumination"]]),
+                         self.summary["illuminations"])
+        per_view = self.summary["per_view"][self.m2ad["view"]]
         self.assertEqual(sorted(per_view), sorted(self.summary["categories"]))
         self.assertTrue(all(v["visible_defective_specimens"] > 0 for v in per_view.values()))
 
-    def test_main_budget_is_feasible_in_every_category(self):
+    def test_budget_cells(self):
         from lightshift.splits import specimen_feasibility
-        g = self.proposal["m2ad"]["groups"]
+        g = self.m2ad["groups"]
+        kwargs = dict(pool_extra=g["target_pool_extra"], source_calibration_min=g["source_calibration_min"],
+                      bank_min=g["bank_min"], test_min=g["test_normals_min"])
         for category, entry in self.summary["categories"].items():
-            n_normal = entry["normal_specimens_total"]
-            cell = specimen_feasibility(n_normal, g["main_budget"], pool_extra=g["target_pool_extra"],
-                                        source_calibration_min=g["source_calibration_min"],
-                                        bank_min=g["bank_min"], test_min=g["test_normals_min"])
-            self.assertTrue(cell["valid"], category)
-            self.assertEqual(cell["bank"] + cell["test_normals"] + cell["target_pool"] + cell["source_calibration"],
-                             n_normal, category)
-
-    def test_feasibility_rule(self):
-        from lightshift.splits import specimen_feasibility
-        self.assertEqual((specimen_feasibility(50, 10)["bank"], specimen_feasibility(50, 10)["test_normals"]), (10, 11))
+            n = entry["normal_specimens_total"]
+            for budget, valid in ((10, True), (20, True), (30, False), (50, False)):
+                self.assertEqual(specimen_feasibility(n, budget, **kwargs)["valid"], valid, (category, budget))
         self.assertEqual((specimen_feasibility(49, 20)["bank"], specimen_feasibility(49, 20)["test_normals"]), (5, 5))
         self.assertEqual(specimen_feasibility(50, 30)["status"], "NOT RUN (too few specimens)")
-        self.assertFalse(specimen_feasibility(50, 50)["valid"])
 
     def test_release_listing_matches_metadata(self):
         listing = json.loads((ROOT / "results" / "m2ad_metadata" / "archive_listing.json").read_text(encoding="utf-8"))
@@ -204,6 +229,73 @@ class ProtocolV22ProposalTests(unittest.TestCase):
             self.assertEqual(entry["images_not_in_metadata_count"], 0)
             self.assertEqual(entry["metadata_images_missing_from_zip"], 0)
             self.assertEqual(entry["metadata_masks_missing_from_zip"], 0)
+
+    def test_m2ad_experiments_are_blocked(self):
+        from lightshift.config import M2ADBlockedError, require_m2ad_unblocked
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(M2ADBlockedError):
+                require_m2ad_unblocked(self.protocol, Path(tmp) / "gate.json")
+            gate = Path(tmp) / "gate.json"
+            gate.write_text(json.dumps({"verdict": {"status": "NOT RUN"}, "pretrained_weights": True}), encoding="utf-8")
+            with self.assertRaises(M2ADBlockedError):
+                require_m2ad_unblocked(self.protocol, gate)
+            gate.write_text(json.dumps({"verdict": {"status": "PASS"}, "pretrained_weights": False}), encoding="utf-8")
+            with self.assertRaises(M2ADBlockedError):
+                require_m2ad_unblocked(self.protocol, gate)
+            gate.write_text(json.dumps({"verdict": {"status": "PASS"}, "pretrained_weights": True}), encoding="utf-8")
+            with self.assertRaises(M2ADBlockedError):  # VisA selection not frozen
+                require_m2ad_unblocked(self.protocol, gate, Path(tmp) / "visa_selection.json")
+        with self.assertRaises(M2ADBlockedError):  # the repository's own state today
+            require_m2ad_unblocked(self.protocol)
+
+
+class M2ADPopulationTests(unittest.TestCase):
+    """Fake records: 12 normal specimens, 3 defective (visible+detectable, visible only, invisible)."""
+
+    def setUp(self):
+        def rec(spec, anomalous, image_anomaly=0, detectable=""):
+            kind = "NG" if anomalous else "Good"
+            return {"img_path": f"Cat/{kind}/{spec}/A000_I02.png", "view": "000", "illumination": "02",
+                    "object_name": spec, "object_anomaly": int(anomalous), "image_anomaly": image_anomaly,
+                    "detectable": detectable}
+        self.records = [rec(f"{i:03d}", False) for i in range(12)] + [
+            rec("hole_1_000", True, 1, True), rec("hole_1_001", True, 1, False), rec("scratch_1_002", True, 0, "")]
+        self.records.append(dict(self.records[0], img_path="Cat/Good/000/A030_I02.png", view="030"))
+
+    def test_groups_are_disjoint_and_seeded(self):
+        from lightshift.m2ad import assign_groups
+        groups = {"target_pool_extra": 1, "source_calibration_min": 2, "bank_min": 2, "test_normals_min": 2}
+        normal = [f"{i:03d}" for i in range(12)]
+        a, b = assign_groups(normal, 5, 3, groups), assign_groups(normal, 5, 3, groups)
+        self.assertEqual(a, b)
+        names = ("bank", "source_calibration", "target_pool", "test_normals")
+        members = [x for n in names for x in a[n]]
+        self.assertEqual(sorted(members), normal)
+        self.assertEqual([len(a[n]) for n in names], [2, 2, 6, 2])
+        self.assertEqual(assign_groups(normal, 9, 3, groups)["status"], "NOT RUN (too few specimens)")
+
+    def test_populations_and_recalls(self):
+        from lightshift.m2ad import evaluate, populations
+        tests = ["000", "001", "002", "003"]
+        pops = populations(self.records, "000", "02", tests)
+        self.assertEqual(pops["test_normals"], sorted(f"Cat/Good/{s}/A000_I02.png" for s in tests))
+        self.assertEqual(len(pops["view_visible"]), 2)
+        self.assertEqual(pops["release_detectable"], ["Cat/NG/hole_1_000/A000_I02.png"])
+        self.assertEqual(len(pops["all_defective"]), 3)
+        self.assertEqual(pops["invisible"], ["Cat/NG/scratch_1_002/A000_I02.png"])
+        scores = {r["img_path"]: 0.0 for r in self.records}
+        scores["Cat/Good/000/A000_I02.png"] = 5.0          # one false alarm out of 4
+        scores["Cat/NG/hole_1_001/A000_I02.png"] = 5.0     # visible, not "detectable", detected
+        scores["Cat/NG/scratch_1_002/A000_I02.png"] = 5.0  # invisible: flagged, still a system failure
+        out = evaluate(scores, 1.0, pops, 0.10)
+        self.assertEqual(out["fpr"]["fpr"], 0.25)
+        self.assertTrue(out["fpr"]["low_sample"])
+        self.assertLess(out["fpr"]["ci_low"], 0.25)
+        self.assertEqual(out["view_visible_defect_recall"], 0.5)
+        self.assertEqual(out["release_detectable_flag"], 0.0)
+        self.assertAlmostEqual(out["all_specimen_end_to_end_recall"], 1 / 3)
+        self.assertEqual(out["counts"]["invisible"], 1)
+        self.assertFalse(out["fpr_control_claimed"])
 
 
 class ReproductionRunnerTests(unittest.TestCase):

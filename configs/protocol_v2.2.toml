@@ -1,0 +1,130 @@
+# LightShift-PatchCore: protocol v2.2, FROZEN (docs/PROTOCOL.md, section 7). Do not edit.
+# v2.2 = v2.1 unchanged + the [m2ad] table at the end (M2AD review, 2026-12-29).
+# lightshift.config.check_v21_preserved checks that every v2.1 value is kept.
+# v2.1 itself stays in configs/protocol.toml (hash in configs/protocol.lock.json, tag protocol-v2.1-frozen).
+# Any change needs a new version number and an entry in docs/PROTOCOL.md, section "Change log".
+version = "2.2"
+status = "frozen"                 # frozen 2026-12-29 after the M2AD protocol review; hash in configs/protocol_v2.2.lock.json
+
+[calibration]
+alpha = 0.10                       # target false-positive rate
+min_calibration_images = 9         # = ceil(1/alpha) - 1, checked by lightshift.config
+calibration_draws = 200            # draws of the target images per (budget, allocation)
+correction_draws_min = 20          # B2 draws, docs/chunk05.md
+# Two DIFFERENT guarantees, reported as two different methods, never merged:
+marginal_guarantee = "B3 (conformal): E[FPR] <= alpha, averaged over calibration draws, under exchangeability; no guarantee for one given calibration set"
+tolerance_guarantee = "B3-tol (tolerance limit): P(FPR <= alpha) >= 1 - tolerance_delta over the calibration draw; needs >= 29 images at alpha 10 %"
+tolerance_delta = 0.05
+
+[acceptance]
+# Engineering acceptance margin, fixed in advance. It is NOT a statistical guarantee: it only
+# decides whether a measured mean FPR is accepted as "at alpha" given a finite test set.
+engineering_margin = 0.02
+rule = "accepted if mean FPR over draws <= alpha + engineering_margin"
+
+[budget]
+total_target_images = [10, 20, 30, 50]   # n: same total for every method (equal-budget rule)
+primary_budget = 20                      # the main comparison is run at n = 20; other budgets are exploratory
+# Allocation = (n_correction, n_calibration), n_correction + n_calibration = n, n_calibration >= 9.
+# n_calibration grid, per budget. n_correction = 0 is "calibration only" (B3 alone).
+[budget.n_calibration]
+"10" = [9, 10]
+"20" = [9, 10, 15, 20]
+"30" = [9, 10, 15, 20, 30]
+"50" = [9, 10, 20, 30, 40, 50]
+
+[selection]
+# Development and split selection on VisA + synthetic shifts only, then frozen BEFORE any M2AD run.
+development_dataset = "VisA + synthetic shifts"
+criterion = "max mean recall among allocations accepted by [acceptance]"
+tie_break = "larger n_calibration"
+# The result is NOT written here (this file is frozen). The VisA selection run writes it once to
+# selection_record; lightshift.config.require_frozen_selection refuses any M2AD or MVTec AD
+# evaluation while that record is missing or incomplete.
+selection_record = "configs/visa_selection.json"
+selection_fields = ["frozen_allocation", "frozen_b2_variant", "frozen_by_run", "frozen_at_commit", "protocol_sha256"]
+
+[main_comparison]
+# Fixed before any final run (docs/chunk05.md: one main comparison).
+treatment = "B2 + B3, with the B2 variant and the allocation frozen on VisA"
+control = "B3 only: all n images used for calibration"
+budget = 20
+primary_endpoint = "recall at the calibrated threshold, mean over 200 draws"
+acceptance_condition = "mean FPR over draws accepted by [acceptance] (engineering margin, not a guarantee)"
+co_primary_reported = "FPR (mean, 5th and 95th percentile over draws)"
+unit = "category"
+test = "Wilcoxon signed-rank, two-sided, paired by category"
+datasets = ["M2AD custom single-view cross-illumination protocol", "MVTec AD + synthetic shifts"]
+
+[datasets.m2ad]
+name = "M2AD (Multi-View Multi-Illumination Anomaly Detection), arXiv 2505.10996"
+protocol = "custom single-view cross-illumination protocol"
+not_the_official_benchmark = "not M2AD-Invariant, not M2AD-Synergy; results are not comparable with published M2AD numbers"
+split_unit = "specimen"
+
+[splits]
+seeds = [0, 1, 2, 3, 4]            # >= 5 seeds for the split and the coreset (docs/chunk05.md)
+split_unit = "scene"               # MVTec AD: original image; M2AD: specimen
+target_pool_min_extra = 10         # a budget n needs a TARGET POOL of >= n + 10 scenes; this says nothing about the test set
+
+[reliability]
+# Normal test units = independent specimens (M2AD) or original images (MVTec AD), not images.
+fpr_unit = "specimen"
+interval = "Clopper-Pearson, 95 %"
+low_sample_rule = "flag LOW SAMPLE when the 95 % interval half-width at FPR = alpha exceeds engineering_margin"
+# At alpha 10 % and margin 0.02 this needs >= 865 independent normal units (lightshift.metrics.min_units_for_margin).
+low_sample_reporting = "reported, marked indicative, never used to claim FPR control"
+
+[shifts]
+test_families = ["brightness", "gamma", "contrast", "temperature", "shade"]
+levels = [1, 2, 3]
+colour_only = ["temperature"]      # never applied to greyscale categories
+limit_families = ["blur", "perspective"]
+b1_rule = "leave one family out: a B1 bank never contains the tested family"
+
+[metrics]
+primary = ["fpr", "recall"]
+complementary = ["auroc_per_lighting", "au_pro_0.30", "au_pro_0.05"]
+secondary = ["f1", "ap_with_defect_rate", "pixel_auroc"]
+system = ["latency_p95_ms", "bank_patches", "bank_build_seconds"]
+per_category_ci = "cluster bootstrap over specimens (lightshift.metrics.cluster_bootstrap_ci)"
+overall_ci = "two-stage bootstrap: categories, then specimens inside each (lightshift.metrics.two_stage_bootstrap_ci)"
+calibration_draw_spread = "5th-95th percentile over the 200 draws, reported separately from the confidence interval"
+bootstrap_resamples = 10000
+multiple_comparisons = "holm"
+
+# ---------------------------------------------------------------- v2.2: M2AD rules
+[m2ad]
+protocol = "custom single-view cross-illumination protocol"
+not_the_official_benchmark = "not M2AD-Invariant, not M2AD-Synergy; numbers are not comparable with published M2AD results"
+view = "000"
+reference_illumination = "01"
+reference_illumination_note = "an index only, not a confirmed neutral lighting condition"
+target_illuminations = ["02", "03", "04", "05", "06", "07", "08", "09", "10"]  # each evaluated separately, never mixed
+release = "Hugging Face Darren1988/M2AD as published: 998 specimens, 119,760 images, no imputation"
+release_gap = "the paper reports 999 specimens and 119,880 images; that the missing specimen is a defective one is an INFERENCE from image counts"
+specimen_key = "category + folder name"
+official_split_used = false
+blocked_until = ["PatchCore reproduction gate PASS (results/reproduction/gate.json)", "VisA selection frozen (configs/visa_selection.json)"]
+
+[m2ad.metrics]
+# Model-level recalls, at the view and one target illumination, threshold from the method:
+primary = "view_visible_defect_recall"       # defective specimens with image_anomaly = 1, any detectable value
+secondary = "release_detectable_flag"        # same, restricted to detectable = true; sensitivity analysis only, not the paper criterion
+# System-level diagnostic, kept separate from model-level recall:
+diagnostic = "all_specimen_end_to_end_recall"  # all defective test specimens; image_anomaly = 0 in the view counts as a failure
+fpr_population = "normal specimens of the independent test group only; unit = specimen"
+invisible = "image_anomaly = 0 in the view: never in the FPR population; counted and reported separately"
+fpr_reporting = "exact Clopper-Pearson interval and LOW SAMPLE flag for every category; no claim of FPR control at alpha"
+
+[m2ad.groups]
+unit = "specimen"
+disjoint = ["bank", "source_calibration", "target_pool", "test_normals"]
+bank_min = 5
+source_calibration_min = 9
+target_pool_extra = 10                       # target pool >= n + 10
+test_normals_min = 5
+assignment = "random permutation of the normal specimens per category and split seed; bank = max(bank_min, left // 2), test = the rest"
+infeasible = "NOT RUN (too few specimens); never run with smaller groups"
+main_budget = 20
+exploratory_budgets = [10]

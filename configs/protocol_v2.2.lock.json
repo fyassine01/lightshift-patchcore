@@ -1,0 +1,11 @@
+{
+  "version": "2.2",
+  "status": "frozen",
+  "frozen_on": "2026-12-29",
+  "protocol_sha256": "a39069a044b6ab7e173c4d5f793bc29f2a151cecc8d221e40ccafc00db9c1a5c",
+  "hash_of": "SHA-256 of the canonical JSON of the parsed configs/protocol_v2.2.toml (lightshift.runlog.config_hash); comments and line endings do not change it",
+  "based_on": {"version": "2.1", "file": "configs/protocol.toml", "protocol_sha256": "2b07012e3768b91d733f9f586c8fd739b267feedd20ea71ceb1c05b6381e9588", "tag": "protocol-v2.1-frozen"},
+  "adds": ["m2ad"],
+  "tag": "protocol-v2.2-frozen",
+  "approved_by": "user, M2AD protocol v2.2 review (with amendments), 2026-12-29"
+}

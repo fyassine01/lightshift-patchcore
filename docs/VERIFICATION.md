@@ -2,7 +2,7 @@
 
 Updated at the end of each milestone. PASS = the command was run and gave the evidence shown. FAIL = run, did not meet the requirement. NOT RUN = not executed yet; no result is claimed.
 
-Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **106 tests, 104 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). Earlier: 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
+Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **110 tests, 108 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). Earlier: 106 at `be70117`, 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
 
 ## Milestone 0: audit
 
@@ -111,6 +111,19 @@ Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
 | M2AD 998 vs 999 specimens resolved | review | `experiments/list_m2ad_archives.py`; `test_release_listing_matches_metadata` | 10 zip tables of contents (HTTP range requests) = metadata, 998 specimens, 119,760 images; paper counts consistent with one missing defective specimen — [archive_listing.json](../results/m2ad_metadata/archive_listing.json) | PASS |
 | View 000 and illumination 01 confirmed in the metadata | review | `test_view_and_illuminations_exist_in_the_metadata` | all specimens have `A000_I01`; 31–50 visible defective specimens per category in view 000 | PASS |
 | Protocol v2.2 prepared for review, v2.1 still frozen | review | `ProtocolV22ProposalTests` (5) | `status = "proposed"`; v2.1 hash check passes; n = 20 valid in all 10 categories under the proposed minimums; n = 30 and 50 NOT RUN | PASS |
-| Protocol v2.2 approved and frozen | review | — | waiting for review | NOT RUN |
 | VisA downloaded to the approved path and verified | review | `python experiments/verify_datasets.py visa` | archive 1,929,840,640 bytes, SHA-256 `2eb8690c…f362`; split CSV hash equal to the GitHub copy; all listed files present; 12 per-object counts match — [visa_check.json](../results/datasets/visa_check.json) | PASS |
 | CI green on GitHub, commit `be70117` | 07 | GitHub Actions `verify.yml`, [run 52549194365](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52549194365) | job `test` success, 15:10:51–15:12:59 UTC; all 6 steps success | PASS |
+
+## Protocol v2.2 (M2AD review, with amendments)
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| v2.1 frozen and unchanged | review 1, 11 | `test_v22_frozen_and_v21_unchanged`; `test_frozen_protocol_matches_its_lock`; `sha256sum` of `configs/protocol.toml` and `protocol.lock.json` before and after | files byte-identical; v2.1 hash `2b07012e…9588`; tag `protocol-v2.1-frozen` kept | PASS |
+| v2.2 machine-readable config, new lock | review 11 | `configs/protocol_v2.2.toml`, `configs/protocol_v2.2.lock.json`; `check_frozen` | hash `a39069a0…1a5c`; an edited value is refused | PASS |
+| v2.2 changes no v2.1 value | review 1 | `check_v21_preserved`; `test_a_changed_v21_value_is_refused` | only the `[m2ad]` table is added | PASS |
+| Amendments 1–10 encoded and checked | review 1–10 | `config.check_m2ad`; `test_review_amendments` | view 000, illumination 01 "index only"; metric names; invisible never in FPR; minimums 5 / 9 / n + 10 / 5; n = 20 main, 10 exploratory; LOW SAMPLE wording; inference label; "not M2AD-Invariant". Weakened minimums or another main budget are refused | PASS |
+| Populations and recalls implemented | review 2–5, 8 | `lightshift.m2ad`; `M2ADPopulationTests` (2) | fake records: FPR 0.25 with exact interval and LOW SAMPLE; visible recall 0.5; release flag 0.0; end-to-end recall 1/3 (invisible defect counted as a miss even when flagged); no FPR-control claim | PASS |
+| Budget cells | review 6, 7 | `test_budget_cells` | n = 10 and 20 valid in all 10 categories; n = 30 and 50 NOT RUN | PASS |
+| M2AD experiments blocked | review 12 | `require_m2ad_unblocked`; `test_m2ad_experiments_are_blocked` | refused: no gate file, gate NOT RUN, random weights, VisA selection missing; refused for the repository today | PASS |
+| Authors contacted for detectability files | review 3 | [M2AD_AUTHOR_REQUEST.md](M2AD_AUTHOR_REQUEST.md) | draft written; sending is for the team | NOT RUN |
+| CPU gate on screw, pill, capsule | review | `python experiments/reproduce_patchcore.py` | MVTec AD not at the approved path | NOT RUN |

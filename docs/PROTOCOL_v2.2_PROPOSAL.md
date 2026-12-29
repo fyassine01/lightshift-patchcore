@@ -1,6 +1,8 @@
 # Protocol v2.2: proposal for review (M2AD rules)
 
-Status: **PROPOSED, not in force.** Protocol v2.1 stays frozen (`configs/protocol.toml`, SHA-256 `2b07012e…9588`, tag `protocol-v2.1-frozen`). v2.2 changes only the M2AD part, which v2.1 left open. Machine-readable form: [configs/protocol_v2.2_proposal.toml](../configs/protocol_v2.2_proposal.toml). No M2AD image has been downloaded and no M2AD result exists. These rules are fixed **before** any M2AD result, from metadata only.
+> **Superseded.** Approved on 29 December 2026 **with amendments** (primary recall is `view_visible_defect_recall`, `release_detectable_flag` is secondary, a third diagnostic `all_specimen_end_to_end_recall` is added, illumination `01` is an index only). The rules in force are in [PROTOCOL.md §7](PROTOCOL.md) and [configs/protocol_v2.2.toml](../configs/protocol_v2.2.toml). This page is kept as the review record; Q3, Q4 and §3 below are the proposal as submitted.
+
+Status at submission: **PROPOSED, not in force.** Protocol v2.1 stays frozen (`configs/protocol.toml`, SHA-256 `2b07012e…9588`, tag `protocol-v2.1-frozen`). v2.2 changes only the M2AD part, which v2.1 left open. Machine-readable form at submission: `configs/protocol_v2.2_proposal.toml` (replaced by the frozen `configs/protocol_v2.2.toml`). No M2AD image has been downloaded and no M2AD result exists. These rules are fixed **before** any M2AD result, from metadata only.
 
 Source of each decision: "review" = the milestone 2 preparation review; "proposed" = my proposal, to accept or change.
 

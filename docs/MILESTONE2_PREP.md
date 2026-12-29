@@ -132,7 +132,7 @@ Source: `jsons.zip` from the Hugging Face dataset (1,100,022 bytes, SHA-256 `bbe
 Facts that matter for our single-view cross-illumination protocol:
 1. **The release has 998 specimens and 119,760 images; the paper says 999 and 119,880.** Checked against the zips themselves: their tables of contents, read with HTTP range requests (`experiments/list_m2ad_archives.py`, [archive_listing.json](../results/m2ad_metadata/archive_listing.json)), list exactly the metadata's images and masks. Dice has 49 normal specimens (`033` absent), Holder 49 defective ones. The paper's image counts are consistent with one missing defective specimen (details: [PROTOCOL_v2.2_PROPOSAL.md](PROTOCOL_v2.2_PROPOSAL.md) §4).
 2. **`image_anomaly` depends on the view.** Inside a defective specimen, the views where the defect is not visible have `image_anomaly = 0` (e.g. Bird: 1,450 of 6,000 defective-specimen images). It never changes across illuminations.
-3. **`detectable` depends on the illumination.** For 1,396 (specimen, view) pairs it is true under some lightings and false under others. Illumination 07 has the most non-detectable images (863). Caveat: 94 % of abnormal images are flagged detectable in the release against about 75 % in the paper, and the authors' code sets the flag to true by default (proposal §3).
+3. **`detectable` depends on the illumination.** For 1,396 (specimen, view) pairs it is true under some lightings and false under others. Illumination 07 has the most non-detectable images (863). Caveat: 94 % of abnormal images are flagged detectable in the release against about 75 % in the paper, and the authors' code sets the flag to true by default. Protocol v2.2 therefore uses it only as the secondary `release_detectable_flag`.
 4. **Normal specimens are few.** Each category has 49–50. Bank, source calibration, target pool and test are disjoint by specimen, and the target pool needs n + 10 specimens (PROTOCOL.md §4). Specimens left for bank + source calibration + test normals: n = 10 → 30; n = 20 → 20; n = 30 → 10; n = 50 → impossible (the cell is NOT RUN by the frozen rule).
 
 ## 6. What was run for this preparation
@@ -158,9 +158,9 @@ Facts that matter for our single-view cross-illumination protocol:
 Taken (review, 29 December 2026):
 1. Hardware: the Ryzen 5 CPU, categories one after another, authors' configuration, runtime, peak RAM, environment and commit recorded.
 2. Paths: MVTec AD `C:\datasets\LightShift-PatchCore\MVTec-AD`, VisA `C:\datasets\LightShift-PatchCore\VisA`, outside Git. M2AD not on C:.
-3. M2AD rules: written as protocol v2.2, **proposed** for review in [PROTOCOL_v2.2_PROPOSAL.md](PROTOCOL_v2.2_PROPOSAL.md) (one view `000`, reference illumination `01`, detectable defects as primary recall population, all-defect recall separately, invisible defects never in FPR, specimen-level independence, n = 20 only where valid, infeasible cells NOT RUN, 998 vs 999 resolved).
+3. M2AD rules: protocol **v2.2 frozen** with the review's amendments ([PROTOCOL.md §7](PROTOCOL.md), `configs/protocol_v2.2.toml`, tag `protocol-v2.2-frozen`); v2.1 unchanged. Primary recall `view_visible_defect_recall`; `release_detectable_flag` secondary; `all_specimen_end_to_end_recall` as a system diagnostic. M2AD image experiments are blocked in code until the gate passes and the VisA selection is frozen.
 
 Open:
 1. Download of MVTec AD after your licence acceptance.
-2. Review of protocol v2.2, in particular its §3: the `detectable` flag, the reading of "all-defect recall", the minimum bank and test sizes.
+2. Request to the M2AD authors for their detectability files and the 999th specimen: draft ready, [M2AD_AUTHOR_REQUEST.md](M2AD_AUTHOR_REQUEST.md), to be sent by the team.
 3. A drive other than C: for M2AD (one category: about 15–18 GB zipped).

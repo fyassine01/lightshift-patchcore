@@ -143,10 +143,18 @@ class ProtocolReviewTests(unittest.TestCase):
                 require_frozen_selection(self.protocol, path)
 
     def test_frozen_protocol_matches_its_lock(self):
-        from lightshift.config import check_frozen
+        # v2.1 (milestone 1 freeze) is kept unchanged next to the active v2.2.
+        from lightshift.config import PROTOCOL_V21_LOCK, PROTOCOL_V21_TOML, check_frozen
 
-        lock = check_frozen(self.protocol)
+        v21 = load_protocol(PROTOCOL_V21_TOML)
+        lock = check_frozen(v21, PROTOCOL_V21_LOCK)
         self.assertEqual(lock["base_commit"], "9a34db2")
+        edited = copy.deepcopy(v21)
+        edited["calibration"]["alpha"] = 0.05
+        with self.assertRaises(ValueError):
+            check_frozen(edited, PROTOCOL_V21_LOCK)
+        active = check_frozen(self.protocol)
+        self.assertEqual(active["based_on"]["protocol_sha256"], lock["protocol_sha256"])
         edited = copy.deepcopy(self.protocol)
         edited["calibration"]["alpha"] = 0.05
         with self.assertRaises(ValueError):

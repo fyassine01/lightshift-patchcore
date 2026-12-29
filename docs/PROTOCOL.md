@@ -1,6 +1,17 @@
-# LightShift-PatchCore: experimental protocol v2.1
+# LightShift-PatchCore: experimental protocol v2.2
 
-Status: **FROZEN** on 29 December 2026, after the milestone 1 review.
+Status: **v2.2 FROZEN** on 29 December 2026, after the M2AD protocol review. v2.2 is v2.1 unchanged (sections 1–5) plus the M2AD rules of **section 7**.
+
+| v2.2 freeze record | Value |
+|---|---|
+| Version | 2.2 (active) |
+| Configuration | [configs/protocol_v2.2.toml](../configs/protocol_v2.2.toml) = every v2.1 value + the `[m2ad]` table |
+| Configuration hash | `a39069a044b6ab7e173c4d5f793bc29f2a151cecc8d221e40ccafc00db9c1a5c` (`lightshift.runlog.config_hash`) |
+| Lock file | [configs/protocol_v2.2.lock.json](../configs/protocol_v2.2.lock.json) |
+| Freeze commit | git tag `protocol-v2.2-frozen` |
+| v2.1 kept | `configs/protocol.toml` and `configs/protocol.lock.json` byte-identical to the v2.1 freeze; tag `protocol-v2.1-frozen` kept. `config.check_v21_preserved` fails if v2.1 changes on disk or if v2.2 changes any v2.1 value |
+
+v2.1 record, unchanged:
 
 | Freeze record | Value |
 |---|---|
@@ -10,7 +21,7 @@ Status: **FROZEN** on 29 December 2026, after the milestone 1 review.
 | Freeze commit | git tag `protocol-v2.1-frozen` |
 | Lock file | [configs/protocol.lock.json](../configs/protocol.lock.json); `tests/test_reliability.py` fails if the protocol is edited |
 
-Any change from now on needs version 2.2, a new lock and an entry in the change log. The VisA selection result is **not** written into the frozen file: it goes once into `configs/visa_selection.json` (P21).
+Any change from now on needs a new version (2.3), a new lock and an entry in the change log. The VisA selection result is **not** written into the frozen file: it goes once into `configs/visa_selection.json` (P21).
 
 Machine-readable version: [configs/protocol.toml](../configs/protocol.toml), checked by `lightshift.config.check_protocol` and `check_frozen`.
 
@@ -136,3 +147,40 @@ Levels that erase a defect visually are removed after a visual check at the high
 | 2026-12-29 | 2.0 proposed | First version, after the milestone 0 audit. v1 results (α = 5 %, F1, 3 categories) kept as archive. B1 robustness claim withdrawn (docs/AUDIT.md, W1). Commit `57bb192`. |
 | 2026-12-29 | 2.1 proposed | Milestone 1 review: n = 20 primary; marginal vs tolerance guarantees separated; α + 0.02 relabelled as engineering acceptance margin; specimen-level cluster and two-stage bootstraps; LOW SAMPLE flag for FPR; VisA selection frozen before M2AD (enforced); M2AD named a custom single-view cross-illumination protocol. |
 | 2026-12-29 | 2.1 **frozen** | Status set to frozen; hash `2b07012e…9588` recorded in `configs/protocol.lock.json`. Selection result moved out of the frozen file into `configs/visa_selection.json`, so that writing it later does not edit the protocol. No other rule changed. |
+| 2026-12-29 | 2.2 proposed | M2AD rules proposed from the official metadata and the zip listings (docs/PROTOCOL_v2.2_PROPOSAL.md). |
+| 2026-12-29 | 2.2 **frozen** | M2AD review, with amendments: primary recall `view_visible_defect_recall` (any `detectable`); `release_detectable_flag` secondary; new diagnostic `all_specimen_end_to_end_recall`; illumination `01` an index only; minimums bank 5, source calibration 9, pool n + 10, test 5; n = 20 main, 10 exploratory; exact FPR intervals and LOW SAMPLE, no FPR-control claim; 998 specimens, no imputation. New file `configs/protocol_v2.2.toml`, hash `a39069a0…1a5c` in `configs/protocol_v2.2.lock.json`. v2.1 files and tag unchanged; no v2.1 value changed (`check_v21_preserved`). |
+
+## 7. M2AD rules (v2.2)
+
+Approved at the M2AD protocol review (29 December 2026), with the review's amendments. Proposal and evidence: [PROTOCOL_v2.2_PROPOSAL.md](PROTOCOL_v2.2_PROPOSAL.md). Code: `lightshift.m2ad`, checks `config.check_m2ad`, `config.require_m2ad_unblocked`.
+
+| # | Rule |
+|---|---|
+| M1 | Name: **custom single-view cross-illumination protocol**. Not the official M2AD-Invariant (nor M2AD-Synergy); not comparable with published M2AD numbers. |
+| M2 | One view for every category: `000`. Reference illumination `01` for bank and source calibration. **`01` is an index only, not a confirmed neutral lighting condition.** Target illuminations `02`–`10`, each evaluated separately, never mixed. |
+| M3 | **Primary defect recall: `view_visible_defect_recall`** = defective specimens with `image_anomaly = 1` in the view, whatever their `detectable` value. |
+| M4 | **Secondary sensitivity analysis: `release_detectable_flag`** = the same, restricted to `detectable = true`. The released flag is **not** trusted as the paper's criterion (94 % flagged vs about 75 % in the paper; the authors' code defaults it to true). The authors are asked for their original detectability files ([M2AD_AUTHOR_REQUEST.md](M2AD_AUTHOR_REQUEST.md)). |
+| M5 | **System diagnostic: `all_specimen_end_to_end_recall`** = all defective test specimens; a defect invisible in the view counts as a failure of the complete inspection system. Reported separately from model-level recall. |
+| M6 | **Invisible defects** (`image_anomaly = 0`) are never in the normal FPR population; their count is reported separately. |
+| M7 | Specimen-level allocation, disjoint by specimen: source bank ≥ 5; source calibration ≥ 9; target pool ≥ n + 10; independent normal test group ≥ 5. Defective specimens only in the test. Groups drawn from all normal specimens per category and split seed (the official 60 % split is not used). |
+| M8 | Budgets: **n = 20 main**, n = 10 exploratory, n = 30 and 50 **NOT RUN** where M7 cannot be met (today: every category; §7.1). |
+| M9 | Every category-level FPR carries its exact Clopper-Pearson interval and the LOW SAMPLE flag. These samples **do not** establish FPR control at α = 10 %, and no such claim is made. |
+| M10 | The 998 specimens of the release are evaluated without imputation. The 999 vs 998 discrepancy is documented; that the missing specimen is a defective one is an **inference** from image counts. |
+| M11 | M2AD image experiments stay **blocked** until the PatchCore reproduction gate passes and the VisA selection is frozen (`require_m2ad_unblocked`). |
+
+### 7.1 Budget cells
+
+50 normal specimens per category (Dice 49), `splits.specimen_feasibility`:
+
+| n | role | target pool | source calibration | bank / test normals | status |
+|---|---|---|---|---|---|
+| 10 | exploratory | 20 | 9 | 10 / 11 (Dice 10 / 10) | RUN |
+| 20 | main | 30 | 9 | 5 / 6 (Dice 5 / 5) | RUN |
+| 30 | — | 40 | 9 | — | NOT RUN |
+| 50 | — | 60 | 9 | — | NOT RUN |
+
+With 5–6 test normal specimens per category, zero false alarms only bound the FPR below 45.1 % (5) or 39.3 % (6): every category-level FPR is LOW SAMPLE (M9).
+
+### 7.2 Facts checked for v2.2
+
+The v2.1 note in §3 ("not yet checked: training split, folder naming, category names") is resolved for M2AD: naming `<Category>/<Good|NG>/<specimen>/A<view>_I<illumination>.png`, official split (60 % of normal specimens, seed 42), 10 categories, all from the official metadata and the zip tables of contents ([MILESTONE2_PREP.md](MILESTONE2_PREP.md) §5.3).
