@@ -55,7 +55,7 @@ Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -
 | Exact FPR interval and LOW SAMPLE flag | review 4; chunk 04 | `FprReliabilityTests` | zero-alarm bounds 22.1 / 8.9 / 5.0 / 0.7 % as in chunk 04; 865 units needed at α = 10 %, margin 0.02; 30 units flagged | PASS |
 | VisA selection frozen before M2AD | review 5 | `test_evaluation_refused_before_visa_selection` | `SelectionNotFrozenError` while [selection] is empty; frozen split with < 9 calibration images refused | PASS |
 | M2AD named a custom single-view cross-illumination protocol, not M2AD-Invariant | review 6 | `test_review_decisions`; [PROTOCOL.md](PROTOCOL.md) §3 | | PASS |
-| CI green on GitHub for the refinement commit | 07 | GitHub Actions | pending | NOT RUN |
+| CI green on GitHub, commit `cf31bf6` (protocol v2.1) | 07 | GitHub Actions `verify.yml`, [run 52537990600](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52537990600) | job `test` success, 14:09:37–14:11:57 UTC; all 6 steps success (unittest step 10 s, v1 scripts + report 24 s). Per-test log lines not retrieved (token needed) | PASS |
 
 ## Later milestones
 
