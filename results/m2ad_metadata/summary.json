@@ -1,0 +1,394 @@
+{
+  "source_file": "meta_unsupervised.json",
+  "source_sha256": "272357f15df450ae33279dfa3264660a414eb4ee8beadfae4cce15af7522e584",
+  "categories": {
+    "Bird": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 1450,
+        "1": 4550
+      },
+      "records_with_mask_path": 4550,
+      "detectable_values": {
+        "": 7450,
+        "True": 4185,
+        "False": 365
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Car": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 1150,
+        "1": 4850
+      },
+      "records_with_mask_path": 4850,
+      "detectable_values": {
+        "": 7150,
+        "True": 4541,
+        "False": 309
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Cube": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 470,
+        "1": 5530
+      },
+      "records_with_mask_path": 5530,
+      "detectable_values": {
+        "": 6470,
+        "True": 5308,
+        "False": 222
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Dice": {
+      "train_images": {
+        "Good": 3480
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 29
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 49,
+      "train_share_of_normal_specimens": 0.5918,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 1510,
+        "1": 4490
+      },
+      "records_with_mask_path": 4490,
+      "detectable_values": {
+        "": 7390,
+        "True": 4170,
+        "False": 320
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Doll": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 990,
+        "1": 5010
+      },
+      "records_with_mask_path": 5010,
+      "detectable_values": {
+        "": 6990,
+        "True": 4730,
+        "False": 280
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Holder": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 5880
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 49
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 1110,
+        "1": 4770
+      },
+      "records_with_mask_path": 4770,
+      "detectable_values": {
+        "": 7110,
+        "True": 4616,
+        "False": 154
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Motor": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "1": 6000
+      },
+      "records_with_mask_path": 6000,
+      "detectable_values": {
+        "": 6000,
+        "True": 5893,
+        "False": 107
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Ring": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 520,
+        "1": 5480
+      },
+      "records_with_mask_path": 5480,
+      "detectable_values": {
+        "": 6520,
+        "True": 5375,
+        "False": 105
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Teapot": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 930,
+        "1": 5070
+      },
+      "records_with_mask_path": 5070,
+      "detectable_values": {
+        "": 6930,
+        "True": 4761,
+        "False": 309
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    },
+    "Tube": {
+      "train_images": {
+        "Good": 3600
+      },
+      "test_images": {
+        "Good": 2400,
+        "NG": 6000
+      },
+      "train_specimens": {
+        "Good": 30
+      },
+      "test_specimens": {
+        "Good": 20,
+        "NG": 50
+      },
+      "normal_specimens_total": 50,
+      "train_share_of_normal_specimens": 0.6,
+      "images_per_specimen": [
+        120
+      ],
+      "ng_images_by_image_anomaly": {
+        "0": 950,
+        "1": 5050
+      },
+      "records_with_mask_path": 5050,
+      "detectable_values": {
+        "": 6950,
+        "True": 4276,
+        "False": 774
+      },
+      "split_disjoint": true,
+      "train_normal_only": true,
+      "full_grid": true
+    }
+  },
+  "views": [
+    "000",
+    "030",
+    "060",
+    "090",
+    "120",
+    "150",
+    "180",
+    "210",
+    "240",
+    "270",
+    "300",
+    "330"
+  ],
+  "illuminations": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10"
+  ],
+  "totals": {
+    "test_images_Good": 24000,
+    "test_images_NG": 59880,
+    "test_specimens_Good": 200,
+    "test_specimens_NG": 499,
+    "train_images_Good": 35880,
+    "train_specimens_Good": 299,
+    "images": 119760
+  },
+  "field_checks": {
+    "category_ok": true,
+    "name_ok": true,
+    "view_ok": true,
+    "illumination_ok": true,
+    "specimen_ok": true
+  },
+  "structure_checks": {
+    "split_disjoint": true,
+    "train_normal_only": true,
+    "full_grid": true,
+    "anomaly_label_matches_folder": true,
+    "folder_unique_per_specimen": true
+  }
+}

@@ -1,0 +1,96 @@
+# Milestone 2 acceptance gate: vanilla PatchCore, authors' settings, 1 % coreset.
+# Targets were read from the paper PDF, not from a summary:
+#   Roth et al., "Towards Total Recall in Industrial Anomaly Detection",
+#   arXiv 2106.08265v2, PDF sha256 371ef2388859aa2a102442c37f55cc6f4a87350ae83036b3174ea0726c3ccddd,
+#   supplementary page 15, Tables S1 (image AUROC), S2 (pixel AUROC), S3 (PRO), row "PatchCore-1".
+# Text extracted with pdftotext -raw and -table, which give the same rows.
+
+[source]
+paper = "arXiv 2106.08265v2"
+pdf_sha256 = "371ef2388859aa2a102442c37f55cc6f4a87350ae83036b3174ea0726c3ccddd"
+code = "https://github.com/amazon-science/patchcore-inspection"
+code_commit = "fcaa92f124fb1ad74a7acf56726decd4b27cbcad"
+mvtec_total_images = 5354      # paper, experiments section (MVTec AD description)
+mvtec_test_images = 1725       # paper, experiments section (MVTec AD description)
+
+[model]
+backbone = "wide_resnet50_2, torchvision IMAGENET1K_V1"
+layers = ["layer2", "layer3"]
+resize = 256
+imagesize = 224
+patchsize = 3
+pretrain_embed_dimension = 1024
+target_embed_dimension = 1024
+coreset = "approx_greedy_coreset"
+coreset_percentage = 0.01
+num_nn = 1
+seed = 0
+# The paper describes a reweighting of the image score (Eq. 7); the
+# reference code does not implement it, and neither do we.
+image_score = "max patch score, no reweighting"
+
+[gate]
+categories = ["screw", "pill", "capsule"]
+metric = "image AUROC, %"
+max_mean_gap = 1.0     # |mean(ours) - mean(target)| over the three categories
+max_category_gap = 2.0 # |ours - target| for each category
+
+[gate.target]
+screw = 96.4
+pill = 97.0
+capsule = 98.0
+
+# Full PatchCore-1 rows, for reporting every category (not part of the gate).
+[paper_1pct.image_auroc]
+avg = 99.0
+bottle = 100.0
+cable = 99.3
+capsule = 98.0
+carpet = 98.0
+grid = 98.6
+hazelnut = 100.0
+leather = 100.0
+metal_nut = 99.7
+pill = 97.0
+screw = 96.4
+tile = 99.4
+toothbrush = 100.0
+transistor = 99.9
+wood = 99.2
+zipper = 99.2
+
+[paper_1pct.pixel_auroc]
+avg = 98.0
+bottle = 98.5
+cable = 98.2
+capsule = 98.8
+carpet = 98.9
+grid = 98.6
+hazelnut = 98.6
+leather = 99.3
+metal_nut = 98.4
+pill = 97.1
+screw = 99.2
+tile = 96.1
+toothbrush = 98.5
+transistor = 94.9
+wood = 95.1
+zipper = 98.8
+
+[paper_1pct.pro]
+avg = 93.1
+bottle = 95.9
+cable = 91.6
+capsule = 95.5
+carpet = 96.5
+grid = 96.1
+hazelnut = 93.8
+leather = 98.9
+metal_nut = 91.2
+pill = 92.9
+screw = 97.1
+tile = 88.3
+toothbrush = 90.2
+transistor = 81.2
+wood = 89.5
+zipper = 97.0

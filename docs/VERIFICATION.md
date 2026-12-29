@@ -2,7 +2,7 @@
 
 Updated at the end of each milestone. PASS = the command was run and gave the evidence shown. FAIL = run, did not meet the requirement. NOT RUN = not executed yet; no result is claimed.
 
-Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-1-base` (protocol v2.1), Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **72 tests, 71 pass, 1 skipped** (63 at commit `57bb192`) (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`).
+Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **99 tests, 97 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). Earlier: 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
 
 ## Milestone 0: audit
 
@@ -61,7 +61,7 @@ Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -
 
 | Requirement | Chunk | Status |
 |---|---|---|
-| Vanilla PatchCore, authors' setting, 1 % coreset: screw 96.4, pill 97.0, capsule 98.0 (mean ± 1, each ± 2) | 08 | NOT RUN (blocked: datasets, W3) |
+| Vanilla PatchCore, authors' setting, 1 % coreset: screw 96.4, pill 97.0, capsule 98.0 (mean ± 1, each ± 2) | 08 | NOT RUN (blocked: MVTec AD not downloaded; hardware and paths to confirm. W3 reconciled, see below) |
 | Pilot: ranking vs calibration loss, synthetic and real lighting | 03 | NOT RUN |
 | B1 (leave one out), B2 a/b/c/mixed, B3, T1–T4 | 02, 05 | NOT RUN |
 | Selection of allocation and B2 variant on VisA, then frozen | 04, user | NOT RUN |
@@ -81,3 +81,21 @@ Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -
 | Protocol v2.1 frozen, hash recorded | review | `tests.test_reliability.ProtocolReviewTests.test_frozen_protocol_matches_its_lock` | `status = "frozen"`; SHA-256 `2b07012e3768b91d733f9f586c8fd739b267feedd20ea71ceb1c05b6381e9588` in `configs/protocol.lock.json`; an edited alpha is refused | PASS |
 | VisA selection stored outside the frozen file, tied to the protocol hash | review 5 | `test_evaluation_refused_before_visa_selection` | missing, incomplete, < 9 calibration images and other-protocol records refused | PASS |
 | Freeze commit identified | review | git tag `protocol-v2.1-frozen` | base `9a34db2` | PASS |
+| CI green on GitHub, freeze commit `5152ec1` | 07 | GitHub Actions `verify.yml`, [run 52540690703](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52540690703) | job `test` success, 14:24:36–14:26:57 UTC; all 6 steps success | PASS |
+
+## Milestone 2 preparation (no full run)
+
+Details: [MILESTONE2_PREP.md](MILESTONE2_PREP.md).
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| Pretrained weights prepared and hash-checked | user (M2 prep) | `lightshift.patchcore.verify_weights()`; `test_weights_hash_is_checked` | WRN50 IMAGENET1K_V1, 138,223,492 bytes, SHA-256 `95faca4d…50b8`; a wrong file is refused | PASS |
+| PatchCore reconciled with the authors' code (W3) | 08; user | `experiments/check_patchcore_reference.py` against commit `fcaa92f`; `tests.test_patchcore` (13) | image tensors, layer features, embeddings, bank: max difference 0.0; coreset indices identical in order at 1 % and 10 %; scores ≤ 5e-7 and maps ≤ 7.5e-7 relative (faiss vs torch) — [check.json](../results/patchcore_reference/check.json) | PASS |
+| Reproduction targets read from the paper itself | 08 | `pdftotext -raw` / `-table`, arXiv 2106.08265v2 p. 15 (PDF SHA-256 `371ef238…cddd`); `ReproductionConfigTests` | Table S1 PatchCore-1: screw 96.4, pill 97.0, capsule 98.0; all 15 values equal the earlier summary; rows consistent with their averages | PASS |
+| Gate rule implemented | user | `GateTests` (4) | exact targets PASS; one category off by 2.5 FAIL; all −1.5 (mean gap) FAIL; missing category NOT RUN | PASS |
+| M2AD naming: specimen, view, illumination | user (M2 prep) | `experiments/inspect_m2ad_metadata.py` on the official `meta_unsupervised.json` (SHA-256 `272357f1…e584`); `test_m2ad_summary_matches_config` | `<Cat>/<Good or NG>/<specimen>/A<view>_I<ill>.png`; 12 views, 10 illuminations; all 119,760 records agree with their fields — [summary.json](../results/m2ad_metadata/summary.json) | PASS |
+| M2AD official training split | user (M2 prep) | same | 60 % of normal specimens to train (30 per category, Dice 29); train/test disjoint by specimen; train normal only. Metadata: 998 specimens, 119,760 images vs 999 / 119,880 in the paper (Dice `033` absent; Holder 49 defective) | PASS (gap recorded) |
+| VisA official split | user (M2 prep) | count of `split_csv/1cls.csv` (SHA-256 `a48557e6…2995`); `test_visa_counts_add_up_to_the_split_csv_totals` | 8,659 / 962 / 1,200; per-object counts in `configs/datasets.toml` | PASS |
+| MVTec AD official split | user (M2 prep) | reference `MVTecDataset` code | folder split (train/good, test/<type>, ground_truth). Per-category counts: no primary source readable today | NOT VERIFIED |
+| Dataset verifier | user (M2 prep) | `experiments/verify_datasets.py`; `VerifierTests` (4) | fake MVTec, VisA and M2AD folders: missing masks, missing files and a wrong split hash are reported; no root → NOT RUN | PASS |
+| Datasets present on this machine | — | `verify_datasets.py` for mvtec_ad, visa and m2ad | no root set | NOT RUN |

@@ -97,3 +97,10 @@ Legend: ✅ done and matches the spec · ⚠️ done, but differs from the spec 
 | W9 temperature on greyscale | Refused by `shifts.apply_shift`. | `src/lightshift/shifts.py` |
 | W10 brightness only | `shifts.apply_shift` handles every family; the feature pipeline is rewritten at milestone 2. | |
 | W3, W4, W8, W11–W15 | Open: milestones 2, 4, 5, 6. | |
+
+## 8. Status during milestone 2 preparation (branch `milestone-2-prep`)
+
+| Finding | Status | Where |
+|---|---|---|
+| W3 PatchCore differs from the authors' | **Reconciled in a new module**, checked stage by stage against the authors' code (commit `fcaa92f`): identical tensors, embeddings and coreset; scores equal to 5e-7 relative. The old pipeline is kept only for the archived v1 results. Closed only when the reproduction gate passes on MVTec AD (NOT RUN). | `src/lightshift/patchcore.py`, `docs/MILESTONE2_PREP.md` §3 |
+| W4, W8, W11–W15 | Open: milestones 4, 5, 6. | |

@@ -1,0 +1,188 @@
+{
+  "reference_commit": "fcaa92f124fb1ad74a7acf56726decd4b27cbcad",
+  "expected_commit": "fcaa92f124fb1ad74a7acf56726decd4b27cbcad",
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "numpy": "2.5.5",
+    "faiss": "1.16.1"
+  },
+  "data": "synthetic fake MVTec folder (no real dataset)",
+  "runs": [
+    {
+      "percentage": 0.01,
+      "seed": 0,
+      "pretrained_weights": true,
+      "train_images": 6,
+      "test_images": 4,
+      "image_tensors": {
+        "shape": [
+          6,
+          3,
+          224,
+          224
+        ],
+        "max_abs": 0.0,
+        "max_rel_to_max": 0.0,
+        "test_max_abs": 0.0
+      },
+      "layer_features": {
+        "layer2": {
+          "shape": [
+            6,
+            512,
+            28,
+            28
+          ],
+          "max_abs": 0.0,
+          "max_rel_to_max": 0.0
+        },
+        "layer3": {
+          "shape": [
+            6,
+            1024,
+            14,
+            14
+          ],
+          "max_abs": 0.0,
+          "max_rel_to_max": 0.0
+        }
+      },
+      "patch_embeddings": {
+        "shape": [
+          4704,
+          1024
+        ],
+        "max_abs": 0.0,
+        "max_rel_to_max": 0.0,
+        "grid": [
+          28,
+          28
+        ]
+      },
+      "coreset": {
+        "bank_size_reference": 47,
+        "bank_size_ours": 47,
+        "same_indices_in_order": true,
+        "same_indices_without_dataloader": false,
+        "bank": {
+          "shape": [
+            47,
+            1024
+          ],
+          "max_abs": 0.0,
+          "max_rel_to_max": 0.0
+        },
+        "fit_seconds_reference": 2.316,
+        "fit_seconds_ours": 2.115
+      },
+      "image_scores": {
+        "shape": [
+          4
+        ],
+        "max_abs": 6.67572021484375e-06,
+        "max_rel_to_max": 5.018756527072105e-07
+      },
+      "image_score_rank_equal": true,
+      "segmentation_maps": {
+        "shape": [
+          4,
+          224,
+          224
+        ],
+        "max_abs": 8.58306884765625e-06,
+        "max_rel_to_max": 6.582855698390521e-07
+      },
+      "auroc_reference": 1.0,
+      "auroc_ours": 1.0
+    },
+    {
+      "percentage": 0.1,
+      "seed": 0,
+      "pretrained_weights": true,
+      "train_images": 6,
+      "test_images": 4,
+      "image_tensors": {
+        "shape": [
+          6,
+          3,
+          224,
+          224
+        ],
+        "max_abs": 0.0,
+        "max_rel_to_max": 0.0,
+        "test_max_abs": 0.0
+      },
+      "layer_features": {
+        "layer2": {
+          "shape": [
+            6,
+            512,
+            28,
+            28
+          ],
+          "max_abs": 0.0,
+          "max_rel_to_max": 0.0
+        },
+        "layer3": {
+          "shape": [
+            6,
+            1024,
+            14,
+            14
+          ],
+          "max_abs": 0.0,
+          "max_rel_to_max": 0.0
+        }
+      },
+      "patch_embeddings": {
+        "shape": [
+          4704,
+          1024
+        ],
+        "max_abs": 0.0,
+        "max_rel_to_max": 0.0,
+        "grid": [
+          28,
+          28
+        ]
+      },
+      "coreset": {
+        "bank_size_reference": 470,
+        "bank_size_ours": 470,
+        "same_indices_in_order": true,
+        "same_indices_without_dataloader": false,
+        "bank": {
+          "shape": [
+            470,
+            1024
+          ],
+          "max_abs": 0.0,
+          "max_rel_to_max": 0.0
+        },
+        "fit_seconds_reference": 2.839,
+        "fit_seconds_ours": 2.61
+      },
+      "image_scores": {
+        "shape": [
+          4
+        ],
+        "max_abs": 3.814697265625e-06,
+        "max_rel_to_max": 2.883628573644846e-07
+      },
+      "image_score_rank_equal": true,
+      "segmentation_maps": {
+        "shape": [
+          4,
+          224,
+          224
+        ],
+        "max_abs": 9.5367431640625e-06,
+        "max_rel_to_max": 7.481798094550625e-07
+      },
+      "auroc_reference": 1.0,
+      "auroc_ours": 1.0
+    }
+  ]
+}

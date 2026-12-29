@@ -1,0 +1,5 @@
+# Development only: compare lightshift.patchcore with the authors code
+# (experiments/check_patchcore_reference.py). Not needed to run the project.
+# Reference code: https://github.com/amazon-science/patchcore-inspection
+#   at commit fcaa92f124fb1ad74a7acf56726decd4b27cbcad
+faiss-cpu==1.16.1

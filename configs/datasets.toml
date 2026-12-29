@@ -1,0 +1,56 @@
+# Datasets for milestone 2 onward. Paths are not stored here: each root is
+# read from the environment variable named by root_env. Check a copy with
+#   python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>
+# Nothing in this file is a result. Counts marked "verified" were counted
+# by our own scripts from the official split files named next to them.
+
+[mvtec_ad]
+name = "MVTec AD"
+root_env = "MVTEC_AD_ROOT"
+url = "https://www.mvtec.com/company/research/datasets/mvtec-ad"
+licence = "CC BY-NC-SA 4.0 (non-commercial; do not redistribute in this repository or in Docker images)"
+official_split = "folders: <category>/train/good is the training set; <category>/test/<type> is the test set; masks in <category>/ground_truth/<type>/<name>_mask.png"
+categories = ["bottle", "cable", "capsule", "carpet", "grid", "hazelnut", "leather", "metal_nut", "pill", "screw", "tile", "toothbrush", "transistor", "wood", "zipper"]
+per_category_counts = "NOT VERIFIED: no primary source could be read (Springer 503, CVF 403, 29 Dec 2026). Counted on disk by verify_datasets.py once downloaded."
+
+[visa]
+name = "VisA"
+root_env = "VISA_ROOT"
+url = "https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar"
+archive_bytes = 1929840640
+licence = "CC BY 4.0"
+split_csv = "split_csv/1cls.csv"
+split_csv_url = "https://raw.githubusercontent.com/amazon-science/spot-diff/main/split_csv/1cls.csv"
+split_csv_sha256 = "a48557e6033318cb90556f706196bc9d247a776a23ea51aecee5a80dd0332995"
+role = "development and split selection only (protocol v2.1, P13)"
+
+# verified from split_csv/1cls.csv (sha256 above): [train normal, test normal, test anomaly]
+[visa.counts]
+candle = [900, 100, 100]
+capsules = [542, 60, 100]
+cashew = [450, 50, 100]
+chewinggum = [453, 50, 100]
+fryum = [450, 50, 100]
+macaroni1 = [900, 100, 100]
+macaroni2 = [900, 100, 100]
+pcb1 = [904, 100, 100]
+pcb2 = [901, 100, 100]
+pcb3 = [905, 101, 100]
+pcb4 = [904, 101, 100]
+pipe_fryum = [450, 50, 100]
+
+[m2ad]
+name = "M2AD (Multi-View Multi-Illumination Anomaly Detection)"
+root_env = "M2AD_ROOT"
+url = "https://huggingface.co/datasets/Darren1988/M2AD"
+licence = "apache-2.0 on the Hugging Face card; no licence stated in the authors' paper or code"
+archive_note = "one zip per category, about 15-18 GB each, about 164 GB in total"
+metadata_zip = "jsons.zip"
+metadata_zip_sha256 = "bbeaa75c231c981e443c818859a701fcc0daf1769065abd91631f7e676725980"
+metadata_json = "meta_unsupervised.json"
+metadata_json_sha256 = "272357f15df450ae33279dfa3264660a414eb4ee8beadfae4cce15af7522e584"
+metadata_summary = "results/m2ad_metadata/summary.json"
+categories = ["Bird", "Car", "Cube", "Dice", "Doll", "Holder", "Motor", "Ring", "Teapot", "Tube"]
+image_path = "<Category>/<Good|NG>/<specimen>/A<view:3>_I<illumination:2>.png"
+mask_path = "<Category>/GT/<specimen>/A<view:3>_mask.png (one mask per specimen and view)"
+specimen_key = "full folder name (normal: '000'; defective: '<defect types>_<index>', e.g. 'scratch_1_000')"

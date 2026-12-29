@@ -1,0 +1,146 @@
+# Milestone 2 preparation
+
+Status on 29 December 2026, branch `milestone-2-prep` (from the protocol freeze `5152ec1`).
+This is **preparation only**. No dataset is on this machine, no PatchCore model was trained on real images, and **the reproduction gate is NOT RUN**. Milestone 2 is not claimed.
+
+## 1. Hardware (measured on this machine)
+
+| Item | Value |
+|---|---|
+| CPU | AMD Ryzen 5 PRO 5650U, 6 cores, 12 threads |
+| RAM | 14.8 GB |
+| GPU | none usable by torch (integrated AMD Radeon; torch 2.15.0+cpu, no CUDA) |
+| Free disk on C: | 22.9 GB |
+| Software | Windows 11, Python 3.12.10, torch 2.15.0+cpu, torchvision 0.29.2+cpu, numpy 2.5.5, faiss-cpu 1.16.1 (reference check only) |
+
+Measured cost, synthetic images only (`results/patchcore_reference/check.json`): building a bank from 6 images (4,704 patches, 1 % coreset) took 2.1–2.6 s on 4 threads. A bank before the coreset holds 784 × 1024 float32 per training image = 3,211,264 bytes (3.2 MB) per image. These are measurements and arithmetic, not results.
+
+Consequences, to be confirmed by you (section 8):
+- 22.9 GB free is enough for VisA (archive 1.93 GB) and MVTec AD, but **not** for one M2AD category (one zip is about 15–18 GB, plus its extracted files).
+- An M2AD category has 3,600 training images over all views and lightings (11.6 GB of features before the coreset). Our single-view protocol uses one view, i.e. 1/12 of that.
+
+## 2. Pretrained weights
+
+| Item | Value |
+|---|---|
+| Model | torchvision `wide_resnet50_2`, `IMAGENET1K_V1` (what `pretrained=True` loads in the reference) |
+| URL | https://download.pytorch.org/models/wide_resnet50_2-95faca4d.pth |
+| Size | 138,223,492 bytes |
+| SHA-256 | `95faca4d11227dddf8633dbb5ff6c8a9003c1aa5b8945c73834b8007b10950b8` |
+| Check | `lightshift.patchcore.verify_weights()` checks the full SHA-256 before every load; torchvision's own `check_hash` passed too |
+| Cached at | `%USERPROFILE%\.cache\torch\hub\checkpoints\` (not in the repository) |
+
+## 3. PatchCore reconciled with the authors' code
+
+New module: [src/lightshift/patchcore.py](../src/lightshift/patchcore.py). It follows [amazon-science/patchcore-inspection](https://github.com/amazon-science/patchcore-inspection) at commit `fcaa92f124fb1ad74a7acf56726decd4b27cbcad`. The old pipeline (`imaging.Encoder`, `detector.py`) is unchanged and is still what the archived v1 results use; it is **not** used for milestone 2.
+
+| Step | Old pipeline (audit W3) | Reference code | New module |
+|---|---|---|---|
+| Image | resize 224 × 224, no crop | Resize(256), CenterCrop(224) | same as reference |
+| Features | layer2 + layer3, `avg_pool2d` 3 × 3 on 1536 channels | Unfold 3 × 3 per layer, layer3 grid resized to layer2 grid, adaptive average pooling to 1024 per layer, then to 1024 | same as reference |
+| Coreset | 32-d projection, 1 start, bank from 89 images | 128-d random projection, 10 random starts, start distance = mean | same as reference |
+| Patch score | L2 distance | squared L2 (faiss `IndexFlatL2`), k = 1 | squared L2 (torch), k = 1 |
+| Image score | max | max (no Eq. 7 reweighting) | max |
+| Map | — | bilinear to 224, Gaussian σ = 4 | same as reference |
+
+### 3.1 Equivalence check (run)
+
+Command: `python experiments/check_patchcore_reference.py --reference <clone at fcaa92f> --out results/patchcore_reference/check.json`. It runs the authors' classes and ours on the same synthetic MVTec-style folder (6 training images, 4 test images, real WRN50 weights), at 1 % and 10 % coreset. Result in [results/patchcore_reference/check.json](../results/patchcore_reference/check.json):
+
+| Stage | Max difference (1 % / 10 %) |
+|---|---|
+| Image tensors (reference `MVTecDataset` vs our transform) | 0.0 / 0.0 |
+| layer2 and layer3 features | 0.0 / 0.0 |
+| Patch embeddings (4,704 × 1024) | 0.0 / 0.0 |
+| Coreset indices, in order | identical (47 / 470) |
+| Memory bank | 0.0 / 0.0 |
+| Image scores (relative to max) | 5.0e-7 / 2.9e-7 |
+| Segmentation maps (relative to max) | 6.6e-7 / 7.5e-7 |
+
+The score difference comes from faiss and torch summing float32 values in a different order. The AUROC of 1.0 on these synthetic images is not a benchmark result.
+
+Finding: iterating a PyTorch `DataLoader` draws one number from the global torch generator, before the coreset projection is created. Fed a plain list, the projection and hence the coreset differ (`same_indices_without_dataloader: false`). Our runs therefore build the bank through a `DataLoader` (batch 2, no shuffle), after `fix_seeds(seed)`, as `run_patchcore.py` does.
+
+Test: `tests/test_patchcore.py` (13 tests). The equivalence test runs when `LIGHTSHIFT_PATCHCORE_REF` points at the clone and faiss is installed (`requirements-reference.txt`); CI skips it.
+
+### 3.2 Differences between the paper, the README and the code
+
+| Point | Source | What we do |
+|---|---|---|
+| Image score reweighting (Eq. 7) | paper, Eq. 7; absent from the code | no reweighting, as the code |
+| `--anomaly_scorer_num_nn` | `run_patchcore.py` passes it as `anomaly_scorer_num_nn`, `PatchCore.load` expects `anomaly_score_num_nn`; the value is ignored | k = 1, the value every reference run actually used |
+| WR50 command in the README | uses `-p 0.1` (10 %); the gate is at 1 % (Table S1 row PatchCore-1) | `-p 0.01` |
+| Score normalisation | `run_patchcore.py` min-max scales test scores before AUROC | not needed: a monotone map does not change AUROC. Raw scores are saved |
+| Seeds | `fix_seeds(0)` before each category | same |
+
+## 4. Reproduction targets (checked against the paper PDF)
+
+Source: arXiv 2106.08265v2, PDF SHA-256 `371ef2388859aa2a102442c37f55cc6f4a87350ae83036b3174ea0726c3ccddd`, page 15, Table S1, row "PatchCore-1". `pdftotext -raw` and `-table` give the same row. All 15 values agree with the summary used earlier. Full rows (image AUROC, pixel AUROC Table S2, PRO Table S3) are in [configs/reproduction.toml](../configs/reproduction.toml).
+
+| Category | Image AUROC, 1 % (paper) |
+|---|---|
+| screw | 96.4 |
+| pill | 97.0 |
+| capsule | 98.0 |
+
+Gate (`lightshift.reproduction.gate_verdict`): PASS only if all three are measured, each is within ± 2 points and the mean of the three is within ± 1 point. A missing category gives NOT RUN. Paper settings stated in the PDF: resize 256, centre crop 224, no augmentation, WideResNet50 blocks 2 and 3, faiss; MVTec AD has 5,354 images, 1,725 in the test set (paper, experiments section, "Datasets").
+
+## 5. Datasets
+
+Paths are read from `MVTEC_AD_ROOT`, `VISA_ROOT` and `M2AD_ROOT` ([configs/datasets.toml](../configs/datasets.toml)). Check a copy with `python experiments/verify_datasets.py <mvtec_ad|visa|m2ad>`. Today every check is **NOT RUN**: no root is set.
+
+### 5.1 MVTec AD (gate)
+
+- Licence: CC BY-NC-SA 4.0 (MVTec page). The download needs your acceptance of the licence on mvtec.com; the data must not go into this repository or a Docker image.
+- Official split: the folders. `<category>/train/good` is training; `<category>/test/<type>` is test; masks are `ground_truth/<type>/<name>_mask.png`. This is what the reference `MVTecDataset` reads.
+- Per-category counts: **NOT VERIFIED**. No primary source could be read today (Springer 503 three times, CVF 403). The verifier counts the files and checks the paper totals (5,354 / 1,725) when all 15 categories are present.
+
+### 5.2 VisA (development)
+
+Verified from `split_csv/1cls.csv` (SHA-256 `a48557e6…2995`): 10,821 rows; train 8,659 normal; test 962 normal and 1,200 anomalous; per-object counts in `configs/datasets.toml`. Archive: 1,929,840,640 bytes, CC BY 4.0. Not downloaded.
+
+### 5.3 M2AD: naming and official split (verified from the official metadata)
+
+Source: `jsons.zip` from the Hugging Face dataset (1,100,022 bytes, SHA-256 `bbeaa75c…5980`), containing `meta_unsupervised.json` (SHA-256 `272357f1…e584`). Summary from `python experiments/inspect_m2ad_metadata.py`: [results/m2ad_metadata/summary.json](../results/m2ad_metadata/summary.json). Only the metadata was read; no image was downloaded.
+
+| Item | Observed |
+|---|---|
+| Image path | `<Category>/<Good or NG>/<specimen>/A<view>_I<illumination>.png`, e.g. `Bird/Good/000/A000_I01.png`; all 119,760 records agree with their `view` and `illumination` fields |
+| Views | 12: 000, 030, …, 330 (degrees) |
+| Illuminations | 10: 01–10 |
+| Specimen | the folder name. Normal: `000`–`049`. Defective: defect types and index, e.g. `scratch_1_000`, `damage_1_hole_1_scratch_1_003`. No two defective folders share their last 3 digits |
+| Masks | `<Category>/GT/<specimen>/A<view>_mask.png`: one mask per specimen and view, shared by the 10 illuminations |
+| Official split | train = 60 % of the normal specimens (30 per category; Dice 29), all 120 images each; test = the other normal specimens and all defective ones. Train and test specimens are disjoint; train has normal images only |
+| Totals | train 35,880 images (299 specimens); test 24,000 normal (200 specimens) and 59,880 defective (499 specimens) |
+
+Facts that matter for our single-view cross-illumination protocol:
+1. **The metadata has 119,760 images and 998 specimens; the paper says 119,880 and 999.** Dice normal specimen `033` is absent from both splits, and Holder has 49 defective specimens instead of 50. To be checked against the image zips once downloaded.
+2. **`image_anomaly` depends on the view.** Inside a defective specimen, the views where the defect is not visible have `image_anomaly = 0` (e.g. Bird: 1,450 of 6,000 defective-specimen images). It never changes across illuminations.
+3. **`detectable` depends on the illumination.** For 1,396 (specimen, view) pairs it is true under some lightings and false under others. Illumination 07 has the most non-detectable images (863).
+4. **Normal specimens are few.** Each category has 49–50. Bank, source calibration, target pool and test are disjoint by specimen, and the target pool needs n + 10 specimens (PROTOCOL.md §4). Specimens left for bank + source calibration + test normals: n = 10 → 30; n = 20 → 20; n = 30 → 10; n = 50 → impossible (the cell is NOT RUN by the frozen rule).
+
+## 6. What was run for this preparation
+
+| Item | Command | Result |
+|---|---|---|
+| Reference equivalence | `experiments/check_patchcore_reference.py` | PASS (section 3.1) |
+| M2AD metadata | `experiments/inspect_m2ad_metadata.py` | all name, field and split checks true |
+| Unit tests | `python -m unittest discover -s tests -t .` | 99 tests: 97 pass, 2 skipped (MVTec data; reference clone). With the clone: 98 pass, 1 skipped |
+| Paper targets | `pdftotext -raw` on the v2 PDF | Table S1 1 % row read |
+
+## 7. NOT RUN
+
+- PatchCore on MVTec AD screw, pill, capsule (the gate), and on the other 12 categories.
+- Any download of MVTec AD, VisA or M2AD images.
+- `verify_datasets.py` on a real copy of any dataset.
+
+## 8. Decisions needed before any full run
+
+1. **Hardware**: confirm that the gate runs on this CPU (no GPU), or name the GPU machine.
+2. **Dataset paths**: where to store MVTec AD (needs your licence acceptance) and VisA; the drive must have room.
+3. **M2AD scope**: the full dataset (about 164 GB) does not fit on C:. Which categories, and on which drive?
+4. **M2AD protocol details**, not fixed in protocol v2.1, to decide before seeing M2AD results (a v2.2 change):
+   - which view and which reference illumination;
+   - the label of a defective specimen's image in a view where the defect is not visible (`image_anomaly = 0`): normal, excluded, or defective;
+   - whether recall is also reported on `detectable = true` images only;
+   - how the specimens left after the target pool are shared between bank, source calibration and test (section 5.3, item 4).
