@@ -400,3 +400,15 @@ The suite now has 29 modules and 491 tests. Only the smoke test changed, not the
 | Full suite | unittest, 30 modules, three parallel parts | 495 tests, 491 pass, 0 fail, 4 skipped | PASS |
 | Relative links | One-off check over every Markdown file | 0 broken link | PASS |
 | API web page in a browser with the real model, Docker image, React interface | — | Not tested, not built, not built | NOT RUN |
+
+### Correction: parallel first requests built several different banks
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| GitHub: Synthetic demo on `9261e68` | [Run 53215594474](https://github.com/fyassine01/lightshift-patchcore/actions/runs/53215594474) | Two workers disagreed on the active calibration or the score | FAIL |
+| Cause | Eight parallel first requests to a new server, 25 starts, one-off script | Each request built its own bank while sharing the process-wide random state: scores disagreed in 24 starts out of 25 | REPRODUCED |
+| Correction | Lock around the model load and the synthetic evaluation in `service/api.py` | Same script: 0 start out of 25 disagrees | PASS |
+| Regression tests | `test_service_api_v2.ParallelStartTests`, 2 tests | Fail on the old code, pass on the new code | PASS |
+| Full suite after the correction | unittest, 30 modules, three parallel parts | 497 tests, 493 pass, 0 fail, 4 skipped | PASS |
+
+Results on real images are not affected: the experiments do not use the API, and the real model reads its bank from a file.

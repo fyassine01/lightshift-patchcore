@@ -17,9 +17,9 @@ import hmac
 import io
 import math
 import os
+import threading
 import time
 from dataclasses import dataclass, field
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -159,10 +159,17 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
     app.state.settings, app.state.store, app.state.metrics = settings, store, metrics
     alignments: dict = {}
     eval_cache: dict = {}
+    loaded: dict = {} if model is None else {"model": model}
+    # Building a bank seeds and uses the process-wide random state: two builds at the same time would mix
+    # their draws and give different banks. Parallel first requests therefore wait for a single build.
+    build_lock = threading.Lock()
 
-    @lru_cache(maxsize=1)
     def engine():
-        return model if model is not None else load_model(settings.model_kind, settings.alpha)
+        if "model" not in loaded:
+            with build_lock:
+                if "model" not in loaded:
+                    loaded["model"] = load_model(settings.model_kind, settings.alpha)
+        return loaded["model"]
 
     def get_engine():
         try:
@@ -526,13 +533,15 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
         require_mock()
         family, level = demo_lighting(lighting)
         if lighting not in eval_cache:
-            from lightshift.study import design, runner, tables
-            cells = [design.Cell("qr3", name, family, level, 10 if name.startswith(("B2a", "B2c")) else 0,
-                                 20 if name.endswith("B3") else 0)
-                     for name in ("vanilla", "B3", "B2a+B3", "B2b+B3", "B2c+B3")]
-            records = runner.run_cells(cells, seeds=[0], draws=1, alpha=settings.alpha)
-            eval_cache[lighting] = {"lighting": lighting, "banner": tables.BANNER,
-                                    "rows": [{"method": r["method"], **r["metrics"]} for r in records]}
+            with build_lock:
+                if lighting not in eval_cache:
+                    from lightshift.study import design, runner, tables
+                    cells = [design.Cell("qr3", name, family, level, 10 if name.startswith(("B2a", "B2c")) else 0,
+                                         20 if name.endswith("B3") else 0)
+                             for name in ("vanilla", "B3", "B2a+B3", "B2b+B3", "B2c+B3")]
+                    records = runner.run_cells(cells, seeds=[0], draws=1, alpha=settings.alpha)
+                    eval_cache[lighting] = {"lighting": lighting, "banner": tables.BANNER,
+                                            "rows": [{"method": r["method"], **r["metrics"]} for r in records]}
         return eval_cache[lighting]
 
     return app

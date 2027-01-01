@@ -2,8 +2,11 @@
 import base64
 import io
 import tempfile
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
@@ -291,6 +294,40 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(ev["rows"]), 5)
         self.assertIn("SYNTHETIC DATA", ev["banner"])
         self.assertEqual(self.client.get("/demo/sample", params={"lighting": "free-label"}).status_code, 422)
+
+
+class ParallelStartTests(unittest.TestCase):
+    """Parallel first requests share one model: the coreset draw uses the process-wide random state."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.settings = Settings(store_dir=Path(folder.name), api_token=TOKEN, log_level="WARNING")
+
+    def count_slow_calls(self, result):
+        calls = []
+
+        def slow(*args, **kwargs):
+            calls.append(1)
+            time.sleep(0.3)
+            return result
+        return calls, slow
+
+    def get_in_parallel(self, client, path, n=8):
+        with ThreadPoolExecutor(n) as pool:
+            return [r.status_code for r in pool.map(lambda _: client.get(path), range(n))]
+
+    def test_the_model_is_loaded_once(self):
+        calls, slow = self.count_slow_calls(ToyInspectionModel())
+        with mock.patch("lightshift.service.api.load_model", slow):
+            codes = self.get_in_parallel(TestClient(create_app(self.settings)), "/demo/sample")
+        self.assertEqual((set(codes), len(calls)), ({200}, 1))
+
+    def test_the_evaluation_runs_once(self):
+        calls, slow = self.count_slow_calls([])
+        with mock.patch("lightshift.study.runner.run_cells", slow):
+            codes = self.get_in_parallel(TestClient(create_app(self.settings, ToyInspectionModel())), "/evaluation/synthetic")
+        self.assertEqual((set(codes), len(calls)), ({200}, 1))
 
 
 class StoreRetryTests(unittest.TestCase):
