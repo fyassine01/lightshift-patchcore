@@ -1,0 +1,15 @@
+# Streamlit demo (docs/STREAMLIT_DEMO.md). Local only: uploaded images stay on this machine.
+[server]
+address = "localhost"
+maxUploadSize = 25
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1f5f8b"

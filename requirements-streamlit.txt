@@ -1,0 +1,10 @@
+# Streamlit demo only (docs/STREAMLIT_DEMO.md). Install it in a SEPARATE environment, never in .venv:
+# streamlit 1.69 replaces starlette and uvicorn with versions that fastapi 0.109.2 does not accept.
+# The other pins are those of requirements.txt.
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+pillow==13.0.0
+torch==2.15.0
+torchvision==0.29.2
+streamlit==1.69.0
