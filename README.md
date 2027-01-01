@@ -93,5 +93,3 @@ Sommaires : [résultats](results/README.md) · [documentation](docs/README.md) �
   Ses chiffres ne se mélangent pas avec ceux ci-dessus.
 - Les jeux de données ne sont pas dans ce dépôt. MVTec AD est sous licence CC BY-NC-SA 4.0 (usage non commercial), VisA sous
   CC BY 4.0.
-- L'organisation par phases s'inspire du projet de Zakaria,
-  [zakaria179/lightshift-patchcore](https://github.com/zakaria179/lightshift-patchcore). Aucun code n'en a été copié.

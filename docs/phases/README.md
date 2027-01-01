@@ -12,5 +12,3 @@
 
 « Exploratoire » : mesuré sur de vraies images VisA avec des éclairages simulés et une graine, avant l'accord écrit de
 l'encadrant (D16) et l'enregistrement OSF (D19). Ces résultats ne remplacent pas le pilote officiel.
-
-Cette organisation s'inspire de celle de [Zakaria](https://github.com/zakaria179/lightshift-patchcore).
