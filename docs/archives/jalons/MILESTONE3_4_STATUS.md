@@ -2,7 +2,7 @@
 
 > **Corrected on 1 January 2027** after a reconciliation with the repository. Corrected cells are marked *(corr.)*; §7
 > lists each change. The evidence levels below are defined for the handover's scope; the status of each requirement of the
-> project PDF is in [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).
+> project PDF is in [TRACEABILITY_MATRIX.md](../../TRACEABILITY_MATRIX.md).
 
 Date: 30 December 2026. Branch `milestone-3-pilot`, HEAD `85a41e4` (main `733f2c4`). **The working tree is not
 committed** (no commit, push, merge or branch change was authorized). Plan revision 7, SHA-256
@@ -17,7 +17,7 @@ Statuses: PASS, FAIL, BLOCKED, NOT RUN, INCOMPLETE. Every row separates six leve
 5. **real** — the real-data experiment is completed;
 6. **approval** — the approval is obtained.
 
-**Numbering.** In [AUDIT.md](AUDIT.md) §4, M3 is the pilot (QR1/QR2) and M4 is "B2 mixed + T1–T4". The handover's
+**Numbering.** In [AUDIT.md](../../AUDIT.md) §4, M3 is the pilot (QR1/QR2) and M4 is "B2 mixed + T1–T4". The handover's
 "Milestone 4" is broader: B1–B3 validation, the baselines, QR3–QR6, the API, UI, Docker, CI and MLflow. This
 file reports the handover's scope and renames nothing. The M5 items of AUDIT.md (VisA development set, M2AD,
 budget grid, 200 draws, RD, ADShift) appear only where the handover asks for them.
@@ -27,7 +27,7 @@ budget grid, 200 draws, RD, ADShift) appear only where the handover asks for the
 | Milestone | Verdict | Why |
 |---|---|---|
 | **M3 (pilot, QR1/QR2)** | **NOT COMPLETE — BLOCKED** | Stages 1–4 are done. Stage 4 software checks: PASS. Stage 4 resource checks: BLOCKED. **Stage 5 is PENDING**: there is no written supervisor confirmation (D16) and no OSF registration (D19). **Stage 6 is NO-GO.** Real lighting: BLOCKED. Under D15, M3 can reach at most PARTIAL while real lighting is blocked |
-| **M4 (handover scope)** | **INCOMPLETE — real data BLOCKED** | Code, unit tests and the synthetic end-to-end run PASS for B1–B3, B2m, T1–T4, B3-tol, QR3–QR6 and the API. The full synthetic P3 allocation study was **interrupted** on 30 December and completed on 1 January 2027 *(corr.)*. No real-data experiment of Milestone 4 ran. Ablations 1, 2 and 4 of the PDF are not in the study design *(corr.)*. The scientific parameters listed in [DECISIONS_PENDING.md](DECISIONS_PENDING.md) are open. The Docker image was not built. The Linux CI run of the new workflows was not done |
+| **M4 (handover scope)** | **INCOMPLETE — real data BLOCKED** | Code, unit tests and the synthetic end-to-end run PASS for B1–B3, B2m, T1–T4, B3-tol, QR3–QR6 and the API. The full synthetic P3 allocation study was **interrupted** on 30 December and completed on 1 January 2027 *(corr.)*. No real-data experiment of Milestone 4 ran. Ablations 1, 2 and 4 of the PDF are not in the study design *(corr.)*. The scientific parameters listed in [DECISIONS_PENDING.md](../../DECISIONS_PENDING.md) are open. The Docker image was not built. The Linux CI run of the new workflows was not done |
 
 ## 2. Milestone 3 (Phase B)
 
@@ -43,7 +43,7 @@ budget grid, 200 draws, RD, ADShift) appear only where the handover asks for the
 | Real-lighting checkpoint (chunk08) | — | — | — | — | **BLOCKED** (no real-lighting data on this machine) | — |
 | C1/C2 BatchNorm diagnostic | — | — | — | BLOCKED | NOT RUN | pretrained BN statistics stay the default |
 | Pilot report | the Stage 4 report exists ([MILESTONE3_STAGE4_REPORT.md](MILESTONE3_STAGE4_REPORT.md)); the pilot results report is **NOT RUN** (no pilot) | | | | | |
-| Pre-registration | **DRAFT, not registered** ([PREREGISTRATION_DRAFT.md](PREREGISTRATION_DRAFT.md)) | | | | | |
+| Pre-registration | **DRAFT, not registered** ([PREREGISTRATION_DRAFT.md](../../PREREGISTRATION_DRAFT.md)) | | | | | |
 
 ## 3. Milestone 4 (Phase C, handover scope)
 
@@ -62,7 +62,7 @@ budget grid, 200 draws, RD, ADShift) appear only where the handover asks for the
 | P3 equal-budget rule across methods | PASS | PASS | PASS | — | D-QR3-equal-n |
 | P3/P4 allocation study; P8 selection (dry run only) | PASS | PASS | 30 December: **INCOMPLETE** (full run interrupted; only a 102-record test passed). 1 January 2027: PASS, 4,590 records *(corr.)* | **NOT RUN** (VisA, P7) | D-P12-alloc |
 | QR3–QR6 runners and tables | PASS | PASS | PASS | NOT RUN | D-QR4 |
-| Reverse Distillation, ADShift (AUDIT M5) | NOT IMPLEMENTED (only the record format exists since 1 January 2027, [COMPARATORS.md](COMPARATORS.md)) | — | — | NOT RUN | D-COMP-family, D-COMP-adapt. v1 has simplified versions of two other comparators, outside the protocol *(corr.)* |
+| Reverse Distillation, ADShift (AUDIT M5) | NOT IMPLEMENTED (only the record format exists since 1 January 2027, [COMPARATORS.md](../../COMPARATORS.md)) | — | — | NOT RUN | D-COMP-family, D-COMP-adapt. v1 has simplified versions of two other comparators, outside the protocol *(corr.)* |
 | PDF ablation 1 (layers) | PASS | PASS | 1 January 2027: PASS, 48 cells run, 0 NOT RUN *(corr.)* | NOT RUN | D-ABL-layers. v1 has a limited version on bottle, outside the protocol *(corr.)* |
 | PDF ablations 2 (coreset sizes) and 4 (one B1 family at a time) | PASS | PASS | 1 January 2027: PASS, 96 cells and 65 cells run, 15 NOT RUN (P13) *(corr.)* | NOT RUN | D-ABL-coreset, D-ABL-B1-seen. v1 has limited versions on bottle, outside the protocol |
 | API v2 (`/predict`, `/calibrate`, `/health`, `/metrics`, versions, rollback, drift) | PASS | PASS | PASS (demo, multi-server smoke test) | NOT RUN (mock model only) | D-API-alloc, D-α |
@@ -99,11 +99,11 @@ The audit logs, outputs and tool copies are archived outside the repository in
 | # | Action | Who | Unblocks |
 |---|---|---|---|
 | 1 | Dated written confirmation of S1–S5 and of the delegation S6 (D16) | supervisor | Stage 5 → Stage 6 |
-| 2 | OSF registration of Part A of [PREREGISTRATION_DRAFT.md](PREREGISTRATION_DRAFT.md), with the commit hash of the analysis code (D19) | user | Stage 6 |
+| 2 | OSF registration of Part A of [PREREGISTRATION_DRAFT.md](../../PREREGISTRATION_DRAFT.md), with the commit hash of the analysis code (D19) | user | Stage 6 |
 | 3 | Commit (and, separately, push) of this working tree on `milestone-3-pilot` | user | item 2 (the registration needs a commit); Linux CI run |
 | 4 | Free memory (commit available ≥ 5.65 GB, D12) and disk (≥ 7.08 GB free on the output volume, R6), or name another output volume | user | Stage 6d/6e |
 | 5 | Step-by-step authorization of Stage 6a–6e (real VisA access, one step at a time) | user, after 1–2 | QR1/QR2 on real data |
-| 6 | Freeze of the open decisions in [DECISIONS_PENDING.md](DECISIONS_PENDING.md) (the delegated reviewer, and the supervisor where required) | reviewer / supervisor | QR3–QR6 and the baselines on real data |
+| 6 | Freeze of the open decisions in [DECISIONS_PENDING.md](../../DECISIONS_PENDING.md) (the delegated reviewer, and the supervisor where required) | reviewer / supervisor | QR3–QR6 and the baselines on real data |
 | 7 | VisA selection run (P7, P8) → `configs/visa_selection.json` (P21) | user authorization | P12 main comparison |
 | 8 | M2AD on a non-C: volume (download and licence) | user | the main study; real lighting |
 | 9 | Docker image build (pulls base images and the CPU torch wheel) | user | deployment check |

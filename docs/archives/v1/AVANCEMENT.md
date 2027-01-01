@@ -1,6 +1,6 @@
 # Bilan de livraison · LightShift-PatchCore
 
-> **Document archivé (livraison v1, décembre 2026).** Tous les résultats ci-dessous viennent de vraies images MVTec AD, avec le protocole v1 (α = 5 %, F1, 3 catégories). Ils sont exploratoires et **hors protocole gelé v2.2**. Les ablations et comparaisons citées sont partielles. État actuel du projet : [README](../README.md) et [matrice de traçabilité](TRACEABILITY_MATRIX.md).
+> **Document archivé (livraison v1, décembre 2026).** Tous les résultats ci-dessous viennent de vraies images MVTec AD, avec le protocole v1 (α = 5 %, F1, 3 catégories). Ils sont exploratoires et **hors protocole gelé v2.2**. Les ablations et comparaisons citées sont partielles. État actuel du projet : [README](../../../README.md) et [matrice de traçabilité](../../TRACEABILITY_MATRIX.md).
 
 ## Livraison expérimentale
 
@@ -8,7 +8,7 @@
 
 Le système estime un score d’anomalie par image et une carte de distances par pixel. Les études ont été menées sur le test officiel MVTec AD de trois catégories, avec des variations synthétiques. L’application de démonstration traite des images de bouteilles.
 
-[Rapport scientifique, 8 pages](Rapport_LightShift_PatchCore.pdf) · [Installation, démonstration et reproduction](REPRODUIRE.md) · [Synthèse des expériences](../results/multicategory/multicategory_summary.csv)
+[Rapport scientifique, 8 pages](../../Rapport_LightShift_PatchCore.pdf) · [Installation, démonstration et reproduction](../../REPRODUIRE.md) · [Synthèse des expériences](../../../results/multicategory/multicategory_summary.csv)
 
 | Livrable | Résultat vérifié |
 |---|---|
@@ -30,7 +30,7 @@ Le tableau donne la moyenne du F1 **sur trois graines**, ainsi que l’AU-PRO à
 | grid | 0,853 | 0,273 | 0,795 | 0,664 |
 | transistor | 0,890 | 0,927 | 0,927 | 0,932 |
 
-**B1 : affirmation de robustesse retirée (29 décembre 2026).** La banque B1 « mixte » du banc compact contient les cinq familles de décalage au niveau 2, y compris la luminosité à 60 % sur laquelle elle est testée ([`compact_study.py`](../experiments/compact_study.py), lignes 65 à 72). Le F1 de 0,967 contre 0,863 pour la référence mesure donc la mémoire de la banque, pas sa robustesse à un éclairage nouveau. Ces chiffres restent dans `results/compact/metrics.csv` comme **résultat diagnostique uniquement**. B1 sera réévalué avec une famille de décalage absente de sa banque (« toutes sauf une », [docs/PROTOCOL.md](PROTOCOL.md)). Voir [docs/AUDIT.md](AUDIT.md), point W1.
+**B1 : affirmation de robustesse retirée (29 décembre 2026).** La banque B1 « mixte » du banc compact contient les cinq familles de décalage au niveau 2, y compris la luminosité à 60 % sur laquelle elle est testée ([`compact_study.py`](../../../experiments/compact_study.py), lignes 65 à 72). Le F1 de 0,967 contre 0,863 pour la référence mesure donc la mémoire de la banque, pas sa robustesse à un éclairage nouveau. Ces chiffres restent dans `results/compact/metrics.csv` comme **résultat diagnostique uniquement**. B1 sera réévalué avec une famille de décalage absente de sa banque (« toutes sauf une », [docs/PROTOCOL.md](../../PROTOCOL.md)). Voir [docs/AUDIT.md](../../AUDIT.md), point W1.
 
 **Sensibilité sur les grilles.** Avec un lot B3 fixe, cinq tirages B2 donnent de 0 à 36 défauts détectés sur 57 à 60 %. À B2 fixe, 99,85 % des lots B3 donnent un F1 inférieur à la référence dans l’étude exhaustive sur la réserve de 50 normales.
 
@@ -73,7 +73,7 @@ Les quatre méthodes ont été évaluées à 100 %, 80 %, 60 % et 40 % de lumino
 
 Chaque catégorie dispose de sa propre banque de 697 patchs, construite à partir de 89 images saines. Nous utilisons 20 normales pour le seuil source, 20 autres pour estimer les statistiques B2 et 20 autres pour calibrer B3. Les images de test appartiennent aux lots officiels de MVTec AD. Pour les deux nouvelles catégories, le script sélectionne le même budget de données que pour les bouteilles et utilise les distances euclidiennes de PyTorch en précision simple. Les scores des bouteilles proviennent du notebook initial.
 
-Le tableau complet donne les différences de F1 et leurs intervalles à 95 %, estimés par 4 000 rééchantillonnages appariés des mêmes images, séparément pour les saines et les défectueuses. Ces intervalles décrivent l’incertitude sur le jeu de test à seuils fixés pour cette graine. [Résultats par éclairage](../results/multicategory/multicategory_summary.csv) · [Défauts détectés et manqués par type](../results/multicategory/recall_by_defect.csv).
+Le tableau complet donne les différences de F1 et leurs intervalles à 95 %, estimés par 4 000 rééchantillonnages appariés des mêmes images, séparément pour les saines et les défectueuses. Ces intervalles décrivent l’incertitude sur le jeu de test à seuils fixés pour cette graine. [Résultats par éclairage](../../../results/multicategory/multicategory_summary.csv) · [Défauts détectés et manqués par type](../../../results/multicategory/recall_by_defect.csv).
 
 **Analyse d’échec sur les grilles.** À 60 % de luminosité, B2+B3 détecte 6 défauts sur 57. Il manque les 12 grilles déformées (`bent`) et les 11 défauts de colle (`glue`). Avec les mêmes scores alignés, B2 seul détecte 54 défauts sur 57, au prix de 13 fausses alertes. Le seuil B3 est le maximum des 20 scores sains alignés (3,439 ici, contre 2,977 pour le deuxième score le plus élevé). Cette observation a motivé l’expérience contrôlée de l’étape 10.
 
@@ -96,4 +96,4 @@ Nous avons conservé la banque de 697 patchs, les statistiques B2 de la graine 4
 
 À 60 % de luminosité, le lot initial donnait six défauts détectés. Avec la même banque et les mêmes scores de test, 40,0 % des lots en détectent six ou moins. Ces proportions décrivent la réserve disponible et ce jeu de test. Les effets d’une autre banque, d’un autre lot B2 ou d’un éclairage réel demandent des expériences distinctes.
 
-[Tableau de synthèse](../results/grid_sensitivity/b3/summary.csv) · [Distribution exacte des seuils et des erreurs](../results/grid_sensitivity/b3/threshold_distribution.csv) · [Scores individuels des normales](../results/grid_sensitivity/b3/pool_scores.csv)
+[Tableau de synthèse](../../../results/grid_sensitivity/b3/summary.csv) · [Distribution exacte des seuils et des erreurs](../../../results/grid_sensitivity/b3/threshold_distribution.csv) · [Scores individuels des normales](../../../results/grid_sensitivity/b3/pool_scores.csv)

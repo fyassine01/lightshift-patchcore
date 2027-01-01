@@ -11,5 +11,5 @@
 | Présentation et questions du jury | Fait. [Slides](../presentation/SLIDES_FR.md), [questions](../presentation/QUESTIONS_JURY.md) |
 | Rapport final de 8 pages | Version v1 seulement ; à mettre à jour |
 | Image Docker | Recette écrite, **image jamais construite** |
-| Intégration continue sur GitHub | Nouveaux workflows jamais exécutés |
+| Intégration continue sur GitHub | Tests et démonstration synthétique réussis au commit `c743857`. [Détail](../VERIFICATION.md) |
 | Reproduction par une autre équipe | Non commencée |

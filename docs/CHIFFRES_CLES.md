@@ -43,4 +43,4 @@ Chiffres de son dépôt (commit `e8fd7cd`), **mesurés sur d'autres données** :
 - Les protocoles diffèrent trop pour dire lequel a raison. Tester une banque de 10 % sur nos images dirait si sa taille
   explique une partie de l'écart.
 
-Les anciens chiffres sur `bottle`, `grid` et `transistor` sont dans [LIVRAISON_V1.md](LIVRAISON_V1.md).
+Les anciens chiffres sur `bottle`, `grid` et `transistor` sont dans [LIVRAISON_V1.md](archives/v1/LIVRAISON_V1.md).

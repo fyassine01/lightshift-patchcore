@@ -1,6 +1,6 @@
 # Traceability matrix: project PDF to repository
 
-State on 1 January 2027, branch `milestone-3-pilot`, HEAD `85a41e4` plus uncommitted work. **The project is not
+State on 1 January 2027, after the M3 and M4 work was committed (`9b2c95f` to `c743857`). **The project is not
 complete.** The order of the remaining work is in [REMAINING_WORK_PLAN.md](REMAINING_WORK_PLAN.md).
 
 The requirements come from the project PDF (`sujet_LightShift_PatchCore.pdf`, SHA-256 `489088a5…4185`), mainly §3, §4.3, §4.5 and §7.
@@ -45,7 +45,7 @@ The requirements come from the project PDF (`sujet_LightShift_PatchCore.pdf`, SH
 | G1 | GO/NO-GO 1, PatchCore reproduced | §7 | PARTIALLY DONE | The PDF's ± 1 is not met; written decision |
 | E1 | External validation on MVTec AD 2 | §4.1, §7 | NOT IMPLEMENTED | Data, server rules, supervisor's choice |
 | D1 | Docker image | §6, §7 | PARTIALLY DONE | The image was never built |
-| D2 | CI | §6, §7 | PARTIALLY DONE | No GitHub run of the new workflows |
+| D2 | CI | §6, §7 | PARTIALLY DONE | `legacy-reporting.yml` (manual) never run on GitHub |
 | D3 | GO/NO-GO 3, peer-team reproduction | §7 | NOT IMPLEMENTED | No team named |
 | R1 | Final report, article format, at most 8 pages | §6, §7 | IN PROGRESS | All protocol v2 results |
 
@@ -56,7 +56,7 @@ QR3 to QR6 also need the open decisions of [DECISIONS_PENDING.md](DECISIONS_PEND
 
 | ID | Source files | Tests | Evidence available |
 |---|---|---|---|
-| QR1 | `src/lightshift/pilot/`, `experiments/m3_run_pilot.py`, `m3_analyze.py` | `test_m3_core`, `test_m3_analysis`, `test_m3_runner`, `test_m3_transforms_masks` | SYN: Stage 4 Run 2 ([report](MILESTONE3_STAGE4_REPORT.md)). REAL-v1: [drift.csv](../results/compact/drift.csv), [drift_correlations.csv](../results/compact/drift_correlations.csv) (bottle, correlations pooled over severities, which inflates them, [chunk03.md](chunk03.md)) |
+| QR1 | `src/lightshift/pilot/`, `experiments/m3_run_pilot.py`, `m3_analyze.py` | `test_m3_core`, `test_m3_analysis`, `test_m3_runner`, `test_m3_transforms_masks` | SYN: Stage 4 Run 2 ([report](archives/jalons/MILESTONE3_STAGE4_REPORT.md)). REAL-v1: [drift.csv](../results/compact/drift.csv), [drift_correlations.csv](../results/compact/drift_correlations.csv) (bottle, correlations pooled over severities, which inflates them, [chunk03.md](chunk03.md)) |
 | QR2 | same; `metrics.ranking_calibration_losses` | same; `test_metrics` | SYN: Run 2. REAL-v1: source-threshold and oracle F1 in [metrics.csv](../results/compact/metrics.csv) |
 | QR3 | `study/design.py` (`qr3_cells`), `study/runner.py`, `methods/` | `test_study_next`, `test_methods_b1_b2`, `test_methods_b3_pipeline` | SYN: 2,304 records, 16 combinations × 16 conditions, 3 seeds, 3 draws (30 December). REAL-v1: partial combinations |
 | QR4 | `study/design.py` (`qr4_cells`) | `test_study_next` | SYN: 1,900 records run and 15 NOT RUN, 5 seeds × 20 draws (1 January). REAL-v1: see A3 |
@@ -142,7 +142,7 @@ Real MVTec AD images, 29 December 2026, commit `9a32bee` ([gate.json](../results
 | ID | Source files | Tests | Evidence available | Missing work | Acceptance criteria | Blockers |
 |---|---|---|---|---|---|---|
 | D1 | `Dockerfile` (v1), `docker/api.Dockerfile`, `docker-compose.yml` | `test_integration_delivery` (declared imports) | `docker compose config` passes | Build and run the image | `docker compose up --build` succeeds; `/health` answers; predict and calibrate work on synthetic images; image ID and size recorded | Docker engine off; authorization to download base images and torch; disk |
-| D2 | `.github/workflows/` | `test_m3_ci` | 22 successful runs of "Verify LightShift", last on `fd892f0`, with the **old** `verify.yml` | Runs of the new `verify.yml`, `synthetic-demo.yml` and `legacy-reporting.yml` | All three succeed on GitHub on the same commit; run links recorded in [VERIFICATION.md](VERIFICATION.md) | Commit and push authorization |
+| D2 | `.github/workflows/` | `test_m3_ci` | New `verify.yml` and `synthetic-demo.yml` succeeded on `c743857`; 22 earlier runs with the old `verify.yml` | Run of `legacy-reporting.yml` | All three succeed on GitHub on the same commit; run links recorded in [VERIFICATION.md](VERIFICATION.md) | Manual start on GitHub |
 | D3 | [REPRODUIRE.md](REPRODUIRE.md) | none | none | Another team reproduces a table | PDF: reproduced by a peer team. Internal: one table within ± 0.5 point using only the guide | No team named; needs D1, D2 and a final result |
 | E1 | none for MVTec AD 2. `m2ad.py` covers M2AD, a **different** dataset | `test_milestone2_prep`, `test_reliability` (M2AD rules, metadata only) | none | Evaluation on real lighting | PDF: official results on MVTec AD 2. Its server may not allow B2a, B2c or B3, which need the lighting of each image ([chunk04.md](chunk04.md)) | D-EXT; data, licence, disk outside C:; submission quota not checked |
 | R1 | [REPORT_INTERIM.md](REPORT_INTERIM.md) (draft); `Rapport_LightShift_PatchCore.pdf` (**v1**, 8 pages) | none | Protocol, reproduction gate and software checks written | Results, failure analysis, discussion | Article format, at most 8 pages, every category reported, tables with intervals, v1 and v2 never mixed | QR1–QR6, C1, C2 |

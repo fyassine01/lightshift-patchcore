@@ -9,7 +9,7 @@ vérifient le logiciel et non la performance.
 | E2 | 2026 | v1 : banc compact `bottle`, 1 graine | Réel, MVTec AD | Exploratoire ; **B1 invalide** (banque contenant la famille testée) | [compact](../../results/compact/) |
 | E3 | 2026 | v1 : sensibilité du seuil sur `grid` | Réel, MVTec AD | Exploratoire, échec de B2+B3 documenté | [grid_sensitivity](../../results/grid_sensitivity/) |
 | E4 | 29 déc. 2026 | Reproduction de PatchCore | Réel, MVTec AD | `screw` hors du ± 1 du sujet | [gate.json](../../results/reproduction/gate.json) |
-| E5 | 29 déc. 2026 | Diagnostic de `screw` | Réel, MVTec AD | Diagnostic | [rapport](../MILESTONE2_DIAGNOSTIC_SCREW.md) |
+| E5 | 29 déc. 2026 | Diagnostic de `screw` | Réel, MVTec AD | Diagnostic | [rapport](../archives/jalons/MILESTONE2_DIAGNOSTIC_SCREW.md) |
 | E6 | 30 déc. 2026 – 1er janv. 2027 | QR3 à QR6, ablations | Synthétique | Vérification du logiciel | [VERIFICATION.md](../VERIFICATION.md) |
 | **E7** | 1er janv. 2027 | **B1, B2, B3 sous 18 conditions, 4 objets** | **Réel, VisA** | **Exploratoire, éclairages simulés** | [rapport](../RAPPORT_VISA_EXPLORATOIRE.md), [tableaux](../../results/visa_exploratoire/) |
 
@@ -23,6 +23,7 @@ vérifient le logiciel et non la performance.
 | Graine | 0 |
 | Écarts au protocole v2.2 | Banque de 150 images, B1 allégée, une seule graine, λ de B2c non choisi, une variante ajoutée (B2a bornée) |
 | Autorisation | Demande de l'étudiant, délégation de l'encadrant rapportée oralement ; ni D16 ni D19 |
+| Validation | L'étudiant rapporte, le 1er janvier 2027, que l'encadrant a validé le travail réalisé. Pas de document écrit au dossier |
 
 ## Expériences prévues, non exécutées
 

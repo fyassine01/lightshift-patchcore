@@ -24,11 +24,11 @@ Register, unchanged:
    `5c6416dfb5bc94770159c2c8bf22b87e719846762e5bdb99079ca18846a11dda` (verified unchanged on 30 December 2026).
 2. **The frozen protocol:** `configs/protocol_v2.2.toml` (lock `a39069a0…`) and `configs/protocol.toml` v2.1
    (lock `2b07012e…`); both hashes verified MATCH on 30 December 2026.
-3. **The analysis code commit.** **Prerequisite not met:** the Milestone 3 analysis code
-   (`src/lightshift/pilot/`, `experiments/m3_*.py`) is in the working tree but **not committed**. A commit (which
-   needs the user's authorization) must exist and be quoted, with its hash, before the registration.
+3. **The analysis code commit.** The Milestone 3 analysis code (`src/lightshift/pilot/`, `experiments/m3_*.py`) was
+   committed on 1 January 2027 in `9b2c95f`. The final freeze commit must still be chosen and quoted, with its hash,
+   before the registration.
 4. **The pilot's analysis choices,** quoted from the plan: objects cashew, chewinggum, fryum and pipe_fryum
-   (capsules **not added**: its D1 resource check did not run, [MILESTONE3_STAGE4_REPORT.md](MILESTONE3_STAGE4_REPORT.md));
+   (capsules **not added**: its D1 resource check did not run, [MILESTONE3_STAGE4_REPORT.md](archives/jalons/MILESTONE3_STAGE4_REPORT.md));
    5 seeds; QR1 primary criterion mean Spearman ρ ≥ 0.5 per layer (image AUROC drop), QR1 secondary AU-PRO at
    FPR 0.30 with its own conclusion (D7), QR2 SCR ≥ 0.50 for brightness **and** gamma (D8). D9: these are
    **exploratory operational criteria, not statistical proof**; PASS / FAIL / PARTIAL as in plan §15. The

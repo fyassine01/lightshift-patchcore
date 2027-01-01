@@ -111,8 +111,8 @@ Sections 1 to 8 are kept as written on 29 December 2026. What has changed since:
 
 | Finding | Status |
 |---|---|
-| W3 PatchCore differs from the authors' | The gate **ran** on 29 December: PASS under the internal rule (± 2 each, ± 1 mean); the PDF's ± 1 is not met for screw (−1.09). On real images our scores still differ from the authors' command line ([MILESTONE2_DIAGNOSTIC_SCREW.md](MILESTONE2_DIAGNOSTIC_SCREW.md)) |
-| W11, W12 API | Rewritten as API v2 (versioned calibrations, several workers, HTTP 422), uncommitted, mock model only |
+| W3 PatchCore differs from the authors' | The gate **ran** on 29 December: PASS under the internal rule (± 2 each, ± 1 mean); the PDF's ± 1 is not met for screw (−1.09). On real images our scores still differ from the authors' command line ([MILESTONE2_DIAGNOSTIC_SCREW.md](archives/jalons/MILESTONE2_DIAGNOSTIC_SCREW.md)) |
+| W11, W12 API | Rewritten as API v2 (versioned calibrations, several workers, HTTP 422). Mock model by default; real WRN50 on `pcb1`, exploratory |
 | W13 Docker uses the GPU build | `docker/api.Dockerfile` uses the CPU wheels; **never built** |
 | W4, W8, W14, W15 | Still open: they need the VisA selection and the real runs |
 | Missing items of §4 | B2 mixed and T1–T4: coded and tested on synthetic data. Reverse Distillation, ADShift and the six-page dashboard: not implemented |

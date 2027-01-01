@@ -22,6 +22,8 @@ prend des pièces normales pour des défauts. LightShift corrige ce problème sa
 | Les chiffres à citer | [docs/CHIFFRES_CLES.md](docs/CHIFFRES_CLES.md) |
 | Le rapport sur vraies images | [docs/RAPPORT_VISA_EXPLORATOIRE.md](docs/RAPPORT_VISA_EXPLORATOIRE.md) |
 | L'état de chaque phase | [docs/phases/](docs/phases/) |
+| Les tableaux et graphiques | [results/](results/README.md) |
+| Tous les documents | [docs/](docs/README.md) |
 | La liste des expériences | [docs/experiments/REGISTRE.md](docs/experiments/REGISTRE.md) |
 | Préparer la soutenance | [docs/presentation/SLIDES_FR.md](docs/presentation/SLIDES_FR.md) et [QUESTIONS_JURY.md](docs/presentation/QUESTIONS_JURY.md) |
 | Lancer l'interface | [docs/STREAMLIT_DEMO.md](docs/STREAMLIT_DEMO.md) |

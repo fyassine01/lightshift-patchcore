@@ -17,4 +17,4 @@
 
 **Fichiers.** `src/lightshift/patchcore.py`, `experiments/reproduce_patchcore.py`,
 [gate.json](../../results/reproduction/gate.json), [rapport](../MILESTONE2_FINAL_REPORT.md),
-[diagnostic de `screw`](../MILESTONE2_DIAGNOSTIC_SCREW.md).
+[diagnostic de `screw`](../archives/jalons/MILESTONE2_DIAGNOSTIC_SCREW.md).

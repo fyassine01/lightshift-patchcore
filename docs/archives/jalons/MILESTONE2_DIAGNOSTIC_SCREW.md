@@ -29,7 +29,7 @@ This is neither of the two outcomes expected in the handover (about 95.3 or abou
 
 ## 2. What the scores show
 
-Both image scores are **squared** L2 distances: the authors' raw score (`reference_raw_sq_l2`, faiss `IndexFlatL2`) and ours (`ours_gate_score`, `squared_l2_nearest`). All values below compare those two columns of [scores.csv](../results/diagnostics/screw_reference/scores.csv), 160 images.
+Both image scores are **squared** L2 distances: the authors' raw score (`reference_raw_sq_l2`, faiss `IndexFlatL2`) and ours (`ours_gate_score`, `squared_l2_nearest`). All values below compare those two columns of [scores.csv](../../../results/diagnostics/screw_reference/scores.csv), 160 images.
 
 | Comparison, per image (squared L2 vs squared L2) | Value |
 |---|---|
@@ -41,7 +41,7 @@ Both image scores are **squared** L2 distances: the authors' raw score (`referen
 | Largest difference | 1.015 absolute; 28.4 % of that image's score in our run; 0.187 relative to our largest score |
 
 **What this supports:**
-- **The two runs do not give the same scores on real images.** Per-image differences reach 28 %, and the ranks differ (Spearman 0.930). Measured the way the synthetic equivalence check measures it, relative to the largest score, the largest difference is 0.187. That check ([check.json](../results/patchcore_reference/check.json), `image_scores.max_rel_to_max`) found 5.0e-7. So on this data the two pipelines are not numerically equivalent.
+- **The two runs do not give the same scores on real images.** Per-image differences reach 28 %, and the ranks differ (Spearman 0.930). Measured the way the synthetic equivalence check measures it, relative to the largest score, the largest difference is 0.187. That check ([check.json](../../../results/patchcore_reference/check.json), `image_scores.max_rel_to_max`) found 5.0e-7. So on this data the two pipelines are not numerically equivalent.
 - **The authors' scores are on average a few percent lower than ours, but not uniformly.** The ratios spread on both sides of 1, so this is not a rescaling by a common factor.
 - **The ratio is lower on good images than on defective ones** (median 0.927 vs 0.976): compared with ours, the authors' scores drop more on good images. This matches their higher AUROC, but it only describes the scores; it does not identify a cause.
 
@@ -63,7 +63,7 @@ This section reports a difference **observed** in the code. It is a candidate ex
 
 The authors' command line builds the backbone with `patchcore.backbones.load("wideresnet50")`, which is `torchvision.models.wide_resnet50_2(pretrained=True)`. torchvision returns the model **in training mode**. `PatchCore.load()` then calls `NetworkFeatureAggregator.feature_dimensions((3, 224, 224))`, which runs one forward pass on an all-ones image to read the layer sizes. In training mode, that pass **updates the BatchNorm running statistics** (momentum 0.1). The model is switched to `eval()` only later, in `_embed()`, so every training and test image is then encoded with the altered statistics.
 
-`experiments/check_reference_batchnorm.py` reproduces exactly these calls, with no data and no metric ([batchnorm_check.json](../results/diagnostics/screw_reference/batchnorm_check.json)):
+`experiments/check_reference_batchnorm.py` reproduces exactly these calls, with no data and no metric ([batchnorm_check.json](../../../results/diagnostics/screw_reference/batchnorm_check.json)):
 - the backbone is in training mode after `load`;
 - **43 of the 53 BatchNorm layers change**: all of them from `bn1` to `layer3.5.bn3`, none in layer4;
 - the size of the change, as the largest relative change in running variance over the channels of each layer:
@@ -83,7 +83,7 @@ The first version quoted only `layer3.5.bn3` (6.9 %), one of the smallest change
 
 **Our implementation does not do this.** It puts the backbone in `eval()` before any forward pass, so it keeps the pretrained ImageNet statistics.
 
-**Why the earlier equivalence check missed it.** `experiments/check_patchcore_reference.py` ([check.json](../results/patchcore_reference/check.json)) handed the reference **our** backbone, already in `eval()`, so the update never happened there. Its "identical" result holds for that setup only, not for the authors' command line as released. The verification checklist now says so.
+**Why the earlier equivalence check missed it.** `experiments/check_patchcore_reference.py` ([check.json](../../../results/patchcore_reference/check.json)) handed the reference **our** backbone, already in `eval()`, so the update never happened there. Its "identical" result holds for that setup only, not for the authors' command line as released. The verification checklist now says so.
 
 **Not tested: whether this side effect explains the AUROC gap, in full or in part.** The gap may come from this update, from something else, or from both. Testing it needs further runs, which are not authorised (§6, decision 3). Two execution differences also remain:
 - torch used 6 threads here and 12 in the gate;
@@ -117,7 +117,7 @@ Neither changes the model. The thread count can change the order of floating-poi
 | Image score | `patchcore.py` | maximum patch score |
 | AUROC | `run_patchcore.py`, `metrics.py` | sklearn `roc_auc_score` on min-max normalised scores (same ranking as the raw scores) |
 
-**Command.** The authors' `bin/run_patchcore.py`, unmodified, started by [experiments/diagnose_screw_reference.py](../experiments/diagnose_screw_reference.py):
+**Command.** The authors' `bin/run_patchcore.py`, unmodified, started by [experiments/diagnose_screw_reference.py](../../../experiments/diagnose_screw_reference.py):
 
 ```
 --seed 0 --log_group screw_wr50_p001 --log_project milestone2_diagnostic <out>/reference_run
@@ -151,10 +151,10 @@ Everything not listed was left at the authors' command-line default: batch size 
 
 | File | Content |
 |---|---|
-| [results/diagnostics/screw_reference/summary.json](../results/diagnostics/screw_reference/summary.json) | AUROCs, comparison, command, shims, effective settings, versions, weights SHA-256, reference commit and clean flag, our commit at start, runtime, peak memory. **Caution:** `score_comparison.max_abs_diff_sqrt_vs_ours` (3.107) and `max_rel_diff_sqrt_vs_ours` (0.573) compare √(squared L2) with squared L2, so they are not like-for-like; kept as written by the run. Like for like: 1.015 and 0.284 (§2) |
-| [results/diagnostics/screw_reference/scores.csv](../results/diagnostics/screw_reference/scores.csv) | per test image: image ID, defect type, label, the authors' raw score (squared L2), its square root, their normalised score, our gate score (squared L2; compare it with the raw score, not with the square root) |
+| [results/diagnostics/screw_reference/summary.json](../../../results/diagnostics/screw_reference/summary.json) | AUROCs, comparison, command, shims, effective settings, versions, weights SHA-256, reference commit and clean flag, our commit at start, runtime, peak memory. **Caution:** `score_comparison.max_abs_diff_sqrt_vs_ours` (3.107) and `max_rel_diff_sqrt_vs_ours` (0.573) compare √(squared L2) with squared L2, so they are not like-for-like; kept as written by the run. Like for like: 1.015 and 0.284 (§2) |
+| [results/diagnostics/screw_reference/scores.csv](../../../results/diagnostics/screw_reference/scores.csv) | per test image: image ID, defect type, label, the authors' raw score (squared L2), its square root, their normalised score, our gate score (squared L2; compare it with the raw score, not with the square root) |
 | `results/diagnostics/screw_reference/reference_run/` | the authors' own output (`results.csv`) |
-| [results/diagnostics/screw_reference/batchnorm_check.json](../results/diagnostics/screw_reference/batchnorm_check.json) | the BatchNorm check, per changed layer |
+| [results/diagnostics/screw_reference/batchnorm_check.json](../../../results/diagnostics/screw_reference/batchnorm_check.json) | the BatchNorm check, per changed layer |
 | `results/diagnostics/screw_reference/monitoring/` | 5-second memory samples; console logs of both attempts |
 
 Redaction: in `summary.json` and the two console logs, the Windows user folder is written `%USERPROFILE%`; nothing else was changed. The unredacted originals are kept outside the repository, in `%USERPROFILE%\lightshift-ref\diagnostic_originals\`, with SHA-256 `5b30ab59…228a` (summary.json), `4145c5ad…0c14` (console_attempt1), `fbabbf29…ba5b` (console_attempt2).

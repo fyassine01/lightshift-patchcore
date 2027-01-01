@@ -182,7 +182,7 @@ Details: [MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md). Gate run on 2
 
 ## Milestone 2 diagnostic: the authors' code on screw (separate from the gate)
 
-Details: [MILESTONE2_DIAGNOSTIC_SCREW.md](MILESTONE2_DIAGNOSTIC_SCREW.md). Branch `milestone-2-diagnostic`, from `d748074`; run at `95621c1`, clean tree, on 29 December 2026, with authorization. **The gate rows above are unchanged.**
+Details: [MILESTONE2_DIAGNOSTIC_SCREW.md](archives/jalons/MILESTONE2_DIAGNOSTIC_SCREW.md). Branch `milestone-2-diagnostic`, from `d748074`; run at `95621c1`, clean tree, on 29 December 2026, with authorization. **The gate rows above are unchanged.**
 
 | Requirement | Source | Test or command | Evidence | Status |
 |---|---|---|---|---|
@@ -201,10 +201,10 @@ Details: [MILESTONE2_DIAGNOSTIC_SCREW.md](MILESTONE2_DIAGNOSTIC_SCREW.md). Branc
 ## Milestone 3 Stage 4 and Milestone 4 code (synthetic only, not committed)
 
 30 December 2026, branch `milestone-3-pilot`, HEAD `85a41e4`, **working tree not committed**. Status and
-GO/NO-GO: [MILESTONE3_4_STATUS.md](MILESTONE3_4_STATUS.md). Stage 4: [MILESTONE3_STAGE4_REPORT.md](MILESTONE3_STAGE4_REPORT.md).
+GO/NO-GO: [MILESTONE3_4_STATUS.md](archives/jalons/MILESTONE3_4_STATUS.md). Stage 4: [MILESTONE3_STAGE4_REPORT.md](archives/jalons/MILESTONE3_STAGE4_REPORT.md).
 Every row ran on synthetic images or arrays. Every step from 16:18 UTC ran under the benchmark-access audit hook,
 which recorded **0 protected-path events**. The evidence is archived outside Git; the locations are in
-[EVIDENCE_ARCHIVE.md](EVIDENCE_ARCHIVE.md). The logs of the demo, server-test and study steps after 16:42 UTC were archived on
+[EVIDENCE_ARCHIVE.md](archives/jalons/EVIDENCE_ARCHIVE.md). The logs of the demo, server-test and study steps after 16:42 UTC were archived on
 1 January 2027 only.
 
 | Requirement | Source | Test or command | Evidence | Status |
@@ -367,3 +367,15 @@ Real VisA photos were read for the first time here, at the user's request and **
 | Full suite | unittest, 28 modules, three parallel parts | 488 tests, 484 pass, 0 fail, 4 skipped | PASS |
 | Frozen files | `git diff`, SHA-256 | Protocol files and older results unchanged; no `visa_selection.json` | PASS |
 | GitHub CI, Docker image | — | Not pushed, not built | NOT RUN |
+
+## 1 January 2027 (night): commits, first GitHub run of the new workflows, repository layout
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| Work committed by topic | Six commits, `9b2c95f` to `c743857` | 128 files; local photo folder left out | PASS |
+| Nothing missing from the commits | Nine test modules in a fresh clone | 157 tests, 0 fail, 2 skipped | PASS |
+| GitHub: Verify LightShift | [Run 53202511811](https://github.com/fyassine01/lightshift-patchcore/actions/runs/53202511811) on `c743857` | Every step succeeded, including the clean-checkout check | PASS |
+| GitHub: Synthetic demo | [Run 53202512033](https://github.com/fyassine01/lightshift-patchcore/actions/runs/53202512033) on `c743857` | Demo, 2-worker server and Compose file check succeeded | PASS |
+| Documents moved to `docs/archives/` | One-off link check over every Markdown file | 8 files moved, 0 broken relative link | PASS |
+| Frozen files | `git diff` | `src/`, `configs/`, protocol, pilot plan and result tables unchanged by the move | PASS |
+| `legacy-reporting.yml` on GitHub, Docker image | — | Manual workflow not started; image not built | NOT RUN |

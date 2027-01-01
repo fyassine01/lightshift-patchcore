@@ -102,8 +102,8 @@ coreset size and the bank families in that key, the study would silently reuse t
 
 | Order | Action | Who | Unblocks |
 |---|---|---|---|
-| P1 | Commit the M3 and M4 work on `milestone-3-pilot`, then push it | user | OSF needs a commit hash; CI; a copy outside this machine |
-| P2 | Written confirmation from the supervisor (D16), including GO/NO-GO 1 (± 2 or ± 1) | supervisor | Real pilot; reproduction status |
+| P1 | **Done on 1 January 2027:** M3 and M4 work committed and pushed | user | OSF commit hash; CI; a copy outside this machine |
+| P2 | Written confirmation from the supervisor (D16; the user reports an oral validation on 1 January 2027), including GO/NO-GO 1 (± 2 or ± 1) | supervisor | Real pilot; reproduction status |
 | P3 | OSF registration (D19) | user | Real pilot |
 | P4 | Decisions D-ABL, D-COMP, D-EXT and the earlier open ones | delegated reviewer, supervisor | Real ablations, comparators, external validation |
 | P5 | Docker build | user (downloads) | D1 |

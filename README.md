@@ -85,11 +85,11 @@ d'éclairage et la reproduction par une autre équipe. Liste complète : [travai
 | `configs/` | Protocole gelé et réglages |
 | `docs/` | [Phases](docs/phases/), [registre des expériences](docs/experiments/REGISTRE.md), [présentation](docs/presentation/) et rapports |
 
-Description détaillée de chaque fichier : [ORGANISATION_DU_DEPOT.md](docs/ORGANISATION_DU_DEPOT.md).
+Sommaires : [résultats](results/README.md) · [documentation](docs/README.md) · [rôle de chaque dossier](docs/ORGANISATION_DU_DEPOT.md).
 
 ## Anciens résultats, données et sources
 
-- La première livraison (`bottle`, `grid`, `transistor`, ancien protocole) est archivée : [LIVRAISON_V1.md](docs/LIVRAISON_V1.md).
+- La première livraison (`bottle`, `grid`, `transistor`, ancien protocole) est archivée : [LIVRAISON_V1.md](docs/archives/v1/LIVRAISON_V1.md).
   Ses chiffres ne se mélangent pas avec ceux ci-dessus.
 - Les jeux de données ne sont pas dans ce dépôt. MVTec AD est sous licence CC BY-NC-SA 4.0 (usage non commercial), VisA sous
   CC BY 4.0.

@@ -91,7 +91,7 @@ docker build -t lightshift-patchcore .
 docker run --rm -p 127.0.0.1:8765:8000 -v torch-cache:/root/.cache/torch lightshift-patchcore
 ~~~
 
-Libérer le port 8765 si la démonstration Python l’occupe. Le premier lancement dans un cache vide télécharge les poids. Sur les commits déjà poussés, le workflow GitHub Actions (`.github/workflows/verify.yml`) vérifie les tests unitaires, reconstruit les synthèses des scores et régénère le rapport PDF. Dans la version locale non commitée, `verify.yml` n’exécute plus que les tests et un contrôle de non-modification ; les scripts v1 passent dans le workflow manuel `legacy-reporting.yml`. **Ces nouveaux workflows n’ont encore jamais été exécutés sur GitHub**, et l’image Docker n’a jamais été construite. Les images privées du jeu de données ne sont pas nécessaires aux tests de CI. Les images MVTec AD sont disponibles auprès de MVTec sous licence CC BY-NC-SA 4.0.
+Libérer le port 8765 si la démonstration Python l’occupe. Le premier lancement dans un cache vide télécharge les poids. Dans l’ancienne version, le workflow GitHub Actions (`.github/workflows/verify.yml`) vérifie les tests unitaires, reconstruit les synthèses des scores et régénère le rapport PDF. Dans la version actuelle, `verify.yml` n’exécute plus que les tests et un contrôle de non-modification ; les scripts v1 passent dans le workflow manuel `legacy-reporting.yml`. `verify.yml` et `synthetic-demo.yml` ont réussi sur GitHub le 1er janvier 2027 ; `legacy-reporting.yml` n’y a jamais été lancé, et l’image Docker n’a jamais été construite. Les images privées du jeu de données ne sont pas nécessaires aux tests de CI. Les images MVTec AD sont disponibles auprès de MVTec sous licence CC BY-NC-SA 4.0.
 
 ## Parcours de démonstration pour la soutenance
 
@@ -156,6 +156,6 @@ famille testée (règle P13). Ces ablations n’utilisent aucune image cible : u
 
 Le test de ressources du jalon 3 (`experiments/m3_synthetic_resource_test.py`, WRN50 à poids aléatoires,
 environ 2 h par objet sur le processeur) et son rapport sont décrits dans
-`docs/MILESTONE3_STAGE4_REPORT.md`. Le pilote réel sur VisA (étape 6) n’est pas autorisé : il nécessite la
+`docs/archives/jalons/MILESTONE3_STAGE4_REPORT.md`. Le pilote réel sur VisA (étape 6) n’est pas autorisé : il nécessite la
 confirmation écrite de l’encadrant (D16) et l’enregistrement OSF (D19), ainsi que la mémoire et le disque
 exigés par D12 et R6.

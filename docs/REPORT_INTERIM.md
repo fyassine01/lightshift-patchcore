@@ -132,7 +132,7 @@ The authors' command line gives **97.40** on the same 160 images. Per-image scor
 (Spearman 0.930), so the two implementations are **not** equivalent on real data. An earlier synthetic check
 had matched them to 5 × 10⁻⁷. The authors' code leaves the backbone in training mode, and one forward pass in
 `load()` changes 43 of 53 BatchNorm layers. Whether this explains the gap is **not tested**
-([MILESTONE2_DIAGNOSTIC_SCREW.md](MILESTONE2_DIAGNOSTIC_SCREW.md)).
+([MILESTONE2_DIAGNOSTIC_SCREW.md](archives/jalons/MILESTONE2_DIAGNOSTIC_SCREW.md)).
 
 ### 4.3 Software validation (synthetic only)
 
@@ -167,7 +167,7 @@ disk rule (R6) are **BLOCKED** on this machine:
 - D12 needs 5.65 GB of available commit, but 4.36 GB was available;
 - R6 needs 7.08 GB of free disk, but 3.47 GB was free after the run and 1.54 GB at the time of this report.
 
-Details are in [MILESTONE3_STAGE4_REPORT.md](MILESTONE3_STAGE4_REPORT.md).
+Details are in [MILESTONE3_STAGE4_REPORT.md](archives/jalons/MILESTONE3_STAGE4_REPORT.md).
 
 ## 5. Engineering
 
@@ -196,7 +196,7 @@ Full details: [ENGINEERING_GUIDE.md](ENGINEERING_GUIDE.md).
   conclusion about PatchCore must state which implementation it uses.
 - **Synthetic shifts** are global photometric transforms. They do not model shadows, specular highlights or
   sensor noise.
-- **The B1 result of the archived v1 delivery is withdrawn** ([AVANCEMENT.md](AVANCEMENT.md)): its bank contained
+- **The B1 result of the archived v1 delivery is withdrawn** ([AVANCEMENT.md](archives/v1/AVANCEMENT.md)): its bank contained
   the shift under test.
 - **Incomplete coverage of the project brief.** The layer, coreset-size and single-family B1 ablations are not in the
   current study design. Reverse Distillation (or EfficientAD) and a full recent adaptation method are not implemented. v1

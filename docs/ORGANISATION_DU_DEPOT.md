@@ -1,17 +1,70 @@
-# Organisation du dépôt et signification des chemins
+# Organisation du dépôt
 
-Tous les chemins du projet sont centralisés dans [`src/lightshift/paths.py`](../src/lightshift/paths.py), ce qui permet d’exécuter les scripts, tests et conteneurs indépendamment du répertoire courant.
+```text
+lightshift-patchcore/
+├── README.md            résultat principal et démarrage
+├── START_HERE.md        première lecture
+├── src/lightshift/      code du projet
+├── experiments/         scripts des expériences
+├── results/             tableaux et graphiques
+├── app/                 API, pages web, interface Streamlit
+├── configs/             protocole gelé et réglages
+├── tests/               tests automatiques
+├── docs/                documentation
+├── scripts/             lanceurs et outils
+├── artifacts/           modèle de la première livraison
+├── notebooks/           exploration de la première livraison
+└── docker/              recette de l'image (jamais construite)
+```
 
-| Dossier / Fichier | Signification et contenu |
+## Code : `src/lightshift/`
+
+| Élément | Rôle |
 |---|---|
-| [`src/lightshift/`](../src/lightshift/) | **Package Python principal**. Protocole v2 (jalon 1) : `conformal.py` (seuil conforme, p-valeurs, refus des échantillons trop petits, limite de tolérance, 200 tirages), `splits.py` (groupes disjoints par scène, allocations correction/calibration), `shifts.py` (décalages contrôlés, règle « toutes sauf une » pour B1), `metrics.py` (FPR, rappel, AUROC par éclairage, AU-PRO à 0,30 et 0,05, bootstrap sur les catégories, Holm), `runlog.py` (commit, configuration, graine, identifiants d’images) et `config.py` (protocole actif v2.2 : [`configs/protocol_v2.2.toml`](../configs/protocol_v2.2.toml) ; v2.1 conservé dans [`configs/protocol.toml`](../configs/protocol.toml) ; voir [docs/PROTOCOL.md](PROTOCOL.md)), `m2ad.py` (protocole M2AD mono-vue inter-éclairage, non officiel). Préparation du jalon 2 : `patchcore.py` (PatchCore conforme au code des auteurs, vérifié étape par étape) et `reproduction.py` (critère de reproduction, [`configs/reproduction.toml`](../configs/reproduction.toml)) ; voir [docs/MILESTONE2_PREP.md](MILESTONE2_PREP.md). La reproduction a été **exécutée le 29 décembre 2026** ([docs/MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md)). Jalons 3 et 4, non commités et testés sur images synthétiques seulement : `pilot/` (pilote QR1/QR2), `methods/` (B1, B2, B3, T1 à T4 ; B4 : interface seule), `study/` (QR3 à QR6), `service/` (API v2) et `tracking.py`. Version 1 : `paths.py` (constantes de chemins), `imaging.py` (Wide ResNet-50-2 gelé et décalages photométriques), `calibration.py` (seuil conforme B3, coreset k-Center, alignements B2/instance/CORAL), `metrics.py` (AUROC pixel et AU-PRO@0.30) et `detector.py` (détecteur PatchCore `bottle`). |
-| [`app/`](../app/) | **Service d’inspection industrielle** : `service.py` (API REST FastAPI `/predict`, `/calibrate`, `/health`, `/metrics`, `/example`) et `static/inspection.html` (interface web côte à côte). |
-| [`experiments/`](../experiments/) | **Protocoles expérimentaux reproductibles** : pilote (`evaluate_pilot.py`, `step08_calibration.py`), multi-catégories (`validate_categories.py`, `summarize_categories.py`), localisation (`pixel_benchmark.py`), sensibilité `grid` (`grid_calibration_study.py`, `grid_b2_study.py`), banc compact (`build_features.py`, `compact_study.py`, `robust_adaptation.py`, `drift_localization.py`), tests statistiques (`paired_tests.py`, `lighting_drift.py`), suivi MLflow (`track_results.py`) et génération PDF (`make_report.py`). |
-| [`notebooks/`](../notebooks/) | **Exploration interactive** : [`LightShift_01.ipynb`](../notebooks/LightShift_01.ipynb) retraçant les étapes 1 à 8 du pilote sur `bottle` (graine 42). |
-| [`tests/`](../tests/) | **Tests automatisés** : 28 modules, 488 tests (v1, protocole v2, reproduction, pilote, méthodes, étude, API v2), sans image de benchmark par défaut. Derniers résultats : [docs/VERIFICATION.md](VERIFICATION.md). |
-| [`artifacts/`](../artifacts/) | **Artefacts de référence versionnés** : `splits/bottle_splits_seed42.csv` (répartition sans fuite des 209 normales) et `models/` (`bottle_bank.npy`, `bottle_stats.npz`). |
-| [`results/`](../results/) | **Tableaux expérimentaux vérifiables** classés par étude : `pilot/`, `multicategory/`, `pixel/`, `grid_sensitivity/`, `compact/` et `stats/`. |
-| [`docs/`]() | **Documentation et rapport** : [`Rapport_LightShift_PatchCore.pdf`](Rapport_LightShift_PatchCore.pdf), [`REPRODUIRE.md`](REPRODUIRE.md), [`AVANCEMENT.md`](AVANCEMENT.md) et [`Guide_LightShift_Etapes_01_a_09.md`](Guide_LightShift_Etapes_01_a_09.md). |
-| [`scripts/`](../scripts/) | **Utilitaires** : [`Lancer_Demo.cmd`](../scripts/Lancer_Demo.cmd) pour démarrer le serveur local sous Windows. |
-| `outputs/` | *(Ignoré par Git)* Cache local de descripteurs (`outputs/compact/*.npz`) et exécutions MLflow locales (`outputs/mlruns/`). |
+| `patchcore.py`, `reproduction.py` | PatchCore fidèle au code des auteurs et critère de reproduction |
+| `methods/` | B1 (`invariant_bank.py`), B2 (`alignment.py`), B3 (`threshold.py`) et assemblage |
+| `conformal.py` | Calcul du seuil conforme |
+| `splits.py`, `shifts.py` | Groupes d'images disjoints et éclairages simulés |
+| `metrics.py`, `secondary_metrics.py` | Mesures principales et secondaires |
+| `pilot/` | Pilote officiel. Son accès aux vraies images est bloqué |
+| `study/` | Études QR3 à QR6, sur images synthétiques |
+| `service/` | API v2, calibrations enregistrées et surveillance |
+| `config.py`, `paths.py`, `runlog.py`, `tracking.py` | Protocole actif, chemins et suivi des exécutions |
+| `m2ad.py` | Règles prévues pour M2AD |
+| `calibration.py`, `detector.py`, `imaging.py` | Code de la première livraison (v1) |
 
+## Scripts : `experiments/`
+
+| Script | Rôle |
+|---|---|
+| `visa_exploratory.py`, `visa_exploratory_report.py` | Étude VisA : calcul, puis tableaux et graphiques |
+| `reproduce_patchcore.py` | Reproduction de PatchCore |
+| `m3_*.py` | Pilote officiel |
+| `next_study.py`, `decision_evidence.py`, `layer_bank_memory.py` | Études sur images synthétiques |
+| Autres scripts | Surtout la première livraison ; voir [REPRODUIRE.md](REPRODUIRE.md) |
+
+## Interfaces : `app/`
+
+| Élément | Rôle |
+|---|---|
+| `streamlit_demo/` | Interface Streamlit : démonstration et résultats |
+| `api_v2.py`, `static/v2/` | API v2 et sa page web |
+| `service.py`, `static/inspection.html` | API de la première livraison |
+
+## Autres dossiers
+
+| Élément | Rôle |
+|---|---|
+| `results/` | [Sommaire des résultats](../results/README.md) |
+| `docs/` | [Sommaire de la documentation](README.md) |
+| `configs/` | `protocol_v2.2.toml` est gelé, avec son empreinte dans `protocol_v2.2.lock.json` |
+| `tests/` | 28 modules, 488 tests, sans vraie image de jeu de données par défaut |
+| `scripts/` | `Lancer_Streamlit.cmd` pour l'interface ; outils de contrôle et de démonstration |
+| `outputs/` | Calculs locaux, ignorés par Git |
+
+Les jeux de données ne sont pas dans le dépôt.
+
+## Branches
+
+`main` contient tout le travail. Les branches `milestone-*` gardent la trace de chaque jalon ; leurs commits sont déjà dans
+`main`.

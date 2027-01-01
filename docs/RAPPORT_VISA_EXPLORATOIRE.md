@@ -4,7 +4,7 @@
 
 ## Résumé
 
-- Quand l'éclairage change, PatchCore rejette en moyenne **67 %** des pièces normales (14 % sous l'éclairage de référence).
+- Quand l'éclairage change, PatchCore rejette en moyenne **67 %** des pièces normales (13,5 % sous l'éclairage de référence).
 - Recalculer le seuil avec 20 images normales (B3) ramène ce taux à **11 %**, pour une cible de 10 %. Le prix est réel :
   les défauts trouvés passent de **97 % à 81 %**.
 - En moyenne sur les 15 éclairages, **aucune variante de B1 ou de B2 ne trouve nettement plus de défauts que B3 seul**.
@@ -99,7 +99,8 @@ Localisation (AU-PRO à 0,30), moyenne des quatre objets :
 ## 6. Statut et validation
 
 - L'étude a été lancée à la demande de l'étudiant, qui rapporte que l'encadrant délègue la validation des résultats à
-  l'assistant (Claude). **Aucune confirmation écrite de l'encadrant ne figure au dossier.**
+  l'assistant (Claude). Le 1er janvier 2027, il rapporte aussi que l'encadrant a validé le travail réalisé. **Aucune
+  confirmation écrite de l'encadrant ne figure au dossier.**
 - Le protocole demandait cette confirmation (D16) et un enregistrement OSF (D19) avant toute vraie image. Ni l'un ni l'autre
   n'existe : l'étude **ne remplace pas** le pilote officiel. Tout enregistrement futur devra la mentionner.
 - Elle ne choisit aucun réglage : `configs/visa_selection.json` n'a pas été créé, et le protocole gelé v2.2 est inchangé.

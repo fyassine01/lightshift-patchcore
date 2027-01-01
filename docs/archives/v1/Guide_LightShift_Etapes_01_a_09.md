@@ -1,11 +1,11 @@
 # LightShift-PatchCore · Guide pratique des étapes 1 à 9
 
 **Équipe** · Abdelbari BENOUARRAK, Yassine FARAH et Saad BENHAIMER  
-**Archive pédagogique du jalon intermédiaire (9 décembre 2026)** · *Pour l’état final complet du projet et des chemins, consulter [`../README.md`](../README.md) et [`AVANCEMENT.md`](AVANCEMENT.md).*
+**Archive pédagogique du jalon intermédiaire (9 décembre 2026)** · *Pour l’état final complet du projet et des chemins, consulter [`../README.md`](../../../README.md) et [`AVANCEMENT.md`](AVANCEMENT.md).*
 
 ## Contexte de ce guide
 
-Ce guide explique pas à pas la construction du pilote (`bottle`, étapes 1 à 8) et sa première généralisation multi-catégories (`grid` et `transistor`, étape 9). Les étapes ultérieures (sensibilité B2/B3, localisation AU-PRO, banc compact B1/CORAL/PaDiM/Sinkhorn, API FastAPI et rapport PDF) ont été finalisées depuis et sont documentées dans [`REPRODUIRE.md`](REPRODUIRE.md).
+Ce guide explique pas à pas la construction du pilote (`bottle`, étapes 1 à 8) et sa première généralisation multi-catégories (`grid` et `transistor`, étape 9). Les étapes ultérieures (sensibilité B2/B3, localisation AU-PRO, banc compact B1/CORAL/PaDiM/Sinkhorn, API FastAPI et rapport PDF) ont été finalisées depuis et sont documentées dans [`REPRODUIRE.md`](../../REPRODUIRE.md).
 
 Pour comprendre le projet, suis une bouteille saine photographiée sous une lampe moins puissante. Son état physique est identique, mais certaines régions de l’image deviennent plus différentes des exemples sains mémorisés. Deux questions se posent alors. Les bouteilles défectueuses obtiennent-elles toujours des scores plus élevés que les saines ? Et le seuil d’alarme choisi sous la lampe d’origine fonctionne-t-il encore ? L’AUROC répond à la première question. Les fausses alertes et les défauts manqués répondent à la seconde.
 

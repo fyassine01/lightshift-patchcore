@@ -2,13 +2,13 @@
 
 > Texte de l'ancien README, déplacé ici sans changement de contenu le 1er janvier 2027 ; seuls les liens ont été adaptés.
 > Ces résultats suivent l'ancien protocole (α = 5 %, PatchCore simplifié). L'état actuel du projet est dans le
-> [README](../README.md).
+> [README](../../../README.md).
 
 **Équipe — Abdelbari BENOUARRAK, Yassine FARAH et Saad BENHAIMER.**
 
 Le système estime un score d’anomalie par image et une carte de distances par pixel. Les études ont été menées sur le test officiel MVTec AD de trois catégories, avec des variations synthétiques. L’application de démonstration traite des images de bouteilles.
 
-[Rapport scientifique, 8 pages](Rapport_LightShift_PatchCore.pdf) · [Installation, démonstration et reproduction](REPRODUIRE.md) · [Synthèse des expériences](../results/multicategory/multicategory_summary.csv)
+[Rapport scientifique, 8 pages](../../Rapport_LightShift_PatchCore.pdf) · [Installation, démonstration et reproduction](../../REPRODUIRE.md) · [Synthèse des expériences](../../../results/multicategory/multicategory_summary.csv)
 
 | Livrable v1 | Contenu (chiffres conformes aux CSV archivés) |
 |---|---|
@@ -30,7 +30,7 @@ Le tableau donne la moyenne du F1 **sur trois graines**, ainsi que l’AU-PRO à
 | grid | 0,853 | 0,273 | 0,795 | 0,664 |
 | transistor | 0,890 | 0,927 | 0,927 | 0,932 |
 
-**B1 : affirmation de robustesse retirée (29 décembre 2026).** La banque B1 « mixte » du banc compact contient les cinq familles de décalage au niveau 2, y compris la luminosité à 60 % sur laquelle elle est testée ([`compact_study.py`](../experiments/compact_study.py), lignes 65 à 72). Le F1 de 0,967 contre 0,863 pour la référence mesure donc la mémoire de la banque, pas sa robustesse à un éclairage nouveau. Ces chiffres restent dans `results/compact/metrics.csv` comme **résultat diagnostique uniquement**. B1 sera réévalué avec une famille de décalage absente de sa banque (« toutes sauf une », [docs/PROTOCOL.md](PROTOCOL.md)). Voir [docs/AUDIT.md](AUDIT.md), point W1.
+**B1 : affirmation de robustesse retirée (29 décembre 2026).** La banque B1 « mixte » du banc compact contient les cinq familles de décalage au niveau 2, y compris la luminosité à 60 % sur laquelle elle est testée ([`compact_study.py`](../../../experiments/compact_study.py), lignes 65 à 72). Le F1 de 0,967 contre 0,863 pour la référence mesure donc la mémoire de la banque, pas sa robustesse à un éclairage nouveau. Ces chiffres restent dans `results/compact/metrics.csv` comme **résultat diagnostique uniquement**. B1 sera réévalué avec une famille de décalage absente de sa banque (« toutes sauf une », [docs/PROTOCOL.md](../../PROTOCOL.md)). Voir [docs/AUDIT.md](../../AUDIT.md), point W1.
 
 **Sensibilité sur les grilles.** Avec un lot B3 fixe, cinq tirages B2 donnent de 0 à 36 défauts détectés sur 57 à 60 %. À B2 fixe, 99,85 % des lots B3 donnent un F1 inférieur à la référence dans l’étude exhaustive sur la réserve de 50 normales.
 
@@ -38,7 +38,7 @@ Le tableau donne la moyenne du F1 **sur trois graines**, ainsi que l’AU-PRO à
 
 ## Lancer la démo locale
 
-Une fois les dépendances installées, lancer `scripts\Lancer_Demo.cmd` et ouvrir http://127.0.0.1:8765. [Guide de reproduction](REPRODUIRE.md).
+Une fois les dépendances installées, lancer `scripts\Lancer_Demo.cmd` et ouvrir http://127.0.0.1:8765. [Guide de reproduction](../../REPRODUIRE.md).
 
 ## Résultats du pilote sur les bouteilles
 
@@ -65,7 +65,7 @@ Les quatre méthodes ont été évaluées à 100 %, 80 %, 60 % et 40 % de lumino
 
 Chaque catégorie dispose de sa propre banque de 697 patchs, construite à partir de 89 images saines. Nous utilisons 20 normales pour le seuil source, 20 autres pour estimer les statistiques B2 et 20 autres pour calibrer B3. Les images de test appartiennent aux lots officiels de MVTec AD. Pour les deux nouvelles catégories, le script sélectionne le même budget de données que pour les bouteilles et utilise les distances euclidiennes de PyTorch en précision simple. Les scores des bouteilles proviennent du notebook initial.
 
-Le tableau complet donne les différences de F1 et leurs intervalles à 95 %, estimés par 4 000 rééchantillonnages appariés des mêmes images, séparément pour les saines et les défectueuses. Ces intervalles décrivent l’incertitude sur le jeu de test à seuils fixés pour cette graine. [Résultats par éclairage](../results/multicategory/multicategory_summary.csv) · [Défauts détectés et manqués par type](../results/multicategory/recall_by_defect.csv).
+Le tableau complet donne les différences de F1 et leurs intervalles à 95 %, estimés par 4 000 rééchantillonnages appariés des mêmes images, séparément pour les saines et les défectueuses. Ces intervalles décrivent l’incertitude sur le jeu de test à seuils fixés pour cette graine. [Résultats par éclairage](../../../results/multicategory/multicategory_summary.csv) · [Défauts détectés et manqués par type](../../../results/multicategory/recall_by_defect.csv).
 
 **Analyse d’échec sur les grilles.** À 60 % de luminosité, B2+B3 détecte 6 défauts sur 57. Il manque les 12 grilles déformées (`bent`) et les 11 défauts de colle (`glue`). Avec les mêmes scores alignés, B2 seul détecte 54 défauts sur 57, au prix de 13 fausses alertes. Le seuil B3 est le maximum des 20 scores sains alignés (3,439 ici, contre 2,977 pour le deuxième score le plus élevé). Cette observation a motivé l’expérience contrôlée de l’étape 10.
 
@@ -106,7 +106,7 @@ Les 209 images normales d’entraînement de MVTec AD `bottle` sont réparties *
 | Réserve cible B2 | 50 | Sélectionner 20 normales pour estimer les statistiques par canal |
 | Réserve cible B3 | 50 | Sélectionner 20 autres normales pour recalibrer le seuil |
 
-B2+B3 utilise donc **40 normales cibles distinctes** par éclairage. Avec 20 scores de calibration et un taux de fausses alertes visé de 5 %, le seuil conforme correspond au plus grand des 20 scores. Une image déclenche une alerte si son score dépasse ce seuil. Sur les 20 bouteilles saines du test, une seule erreur représente déjà cinq points de pourcentage. [Consulter le découpage des images](../artifacts/splits/bottle_splits_seed42.csv).
+B2+B3 utilise donc **40 normales cibles distinctes** par éclairage. Avec 20 scores de calibration et un taux de fausses alertes visé de 5 %, le seuil conforme correspond au plus grand des 20 scores. Une image déclenche une alerte si son score dépasse ce seuil. Sur les 20 bouteilles saines du test, une seule erreur représente déjà cinq points de pourcentage. [Consulter le découpage des images](../../../artifacts/splits/bottle_splits_seed42.csv).
 
 ## Reproduire les résultats
 
@@ -120,9 +120,9 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python experiments/evaluate_pilot.py
 ```
 
-Le script écrit 16 lignes, une par méthode et par luminosité, avec l’AUROC, la précision moyenne (AP), le F1, le rappel, le taux de fausses alertes et la matrice de confusion. [Ouvrir le tableau produit](../results/pilot/comparison.csv).
+Le script écrit 16 lignes, une par méthode et par luminosité, avec l’AUROC, la précision moyenne (AP), le F1, le rappel, le taux de fausses alertes et la matrice de confusion. [Ouvrir le tableau produit](../../../results/pilot/comparison.csv).
 
-**Rejouer l’expérience depuis les images.** Ouvrir le notebook depuis la racine dans VS Code, sélectionner le noyau Python de `.venv`, puis exécuter les cellules dans l’ordre. Le premier lancement récupère les poids ImageNet et les données via KaggleHub. Pour utiliser une copie locale de MVTec AD, définir `MVTEC_AD_ROOT` sur le dossier parent de `bottle` avant de lancer le noyau. [Ouvrir le notebook](../notebooks/LightShift_01.ipynb).
+**Rejouer l’expérience depuis les images.** Ouvrir le notebook depuis la racine dans VS Code, sélectionner le noyau Python de `.venv`, puis exécuter les cellules dans l’ordre. Le premier lancement récupère les poids ImageNet et les données via KaggleHub. Pour utiliser une copie locale de MVTec AD, définir `MVTEC_AD_ROOT` sur le dossier parent de `bottle` avant de lancer le noyau. [Ouvrir le notebook](../../../notebooks/LightShift_01.ipynb).
 
 ## Rejouer la validation sur plusieurs catégories
 
@@ -154,7 +154,7 @@ Nous avons conservé la banque de 697 patchs, les statistiques B2 de la graine 4
 
 À 60 % de luminosité, le lot initial donnait six défauts détectés. Avec la même banque et les mêmes scores de test, 40,0 % des lots en détectent six ou moins. Ces proportions décrivent la réserve disponible et ce jeu de test. Les résultats des tirages B2 supplémentaires figurent en tête de ce document.
 
-[Tableau de synthèse](../results/grid_sensitivity/b3/summary.csv) · [Distribution exacte des seuils et des erreurs](../results/grid_sensitivity/b3/threshold_distribution.csv) · [Scores individuels des normales](../results/grid_sensitivity/b3/pool_scores.csv)
+[Tableau de synthèse](../../../results/grid_sensitivity/b3/summary.csv) · [Distribution exacte des seuils et des erreurs](../../../results/grid_sensitivity/b3/threshold_distribution.csv) · [Scores individuels des normales](../../../results/grid_sensitivity/b3/pool_scores.csv)
 
 Depuis la racine du projet, la commande suivante reconstruit les résultats depuis les CSV. Ajouter l’option `--root` suivie du dossier parent de MVTec AD pour recalculer aussi les scores des normales.
 
