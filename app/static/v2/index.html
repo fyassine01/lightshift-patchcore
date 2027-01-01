@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LightShift | Inspection sous changement d'éclairage</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <strong>LightShift</strong><span>PatchCore robuste à l'éclairage</span>
+  </div>
+  <div class="context">
+    <label>Produit <output id="product">…</output></label>
+    <label>Éclairage
+      <select id="lighting" aria-label="Condition d'éclairage"></select>
+    </label>
+    <span id="status-pill" class="pill">…</span>
+  </div>
+</header>
+<div id="mock-banner" class="banner" hidden>
+  Modèle de démonstration sur textures synthétiques : les scores ne décrivent aucune inspection réelle.
+</div>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="dashboard" aria-selected="true">Tableau de bord</button>
+  <button role="tab" data-tab="inspect">Inspection</button>
+  <button role="tab" data-tab="calibrate">Calibration</button>
+  <button role="tab" data-tab="drift">Dérive</button>
+  <button role="tab" data-tab="history">Historique</button>
+  <button role="tab" data-tab="evaluation">Évaluation</button>
+</nav>
+<main>
+  <section id="tab-dashboard" class="tab">
+    <div class="cards" id="dashboard-cards"></div>
+    <h2>Calibrations actives</h2>
+    <div id="active-list" class="table-wrap"></div>
+    <h2>Avertissements</h2>
+    <ul id="warnings" class="warnings"></ul>
+  </section>
+
+  <section id="tab-inspect" class="tab" hidden>
+    <div class="row">
+      <div class="panel">
+        <h2>Image</h2>
+        <div class="buttons">
+          <button id="sample-normal">Échantillon normal</button>
+          <button id="sample-defect">Échantillon défectueux</button>
+          <label class="file">Importer<input id="upload" type="file" accept="image/png,image/jpeg"></label>
+        </div>
+        <img id="preview" alt="Image à inspecter" class="preview">
+        <p class="hint" id="sample-note"></p>
+        <button id="run-predict" class="primary" disabled>Inspecter</button>
+      </div>
+      <div class="compare" id="compare"></div>
+    </div>
+    <p class="hint">Même image, deux méthodes : le score et le seuil de chacune sont affichés. Les zones colorées sont
+      <strong>indicatives</strong> : la garantie conforme (B3) porte sur la décision au niveau de l'image.</p>
+  </section>
+
+  <section id="tab-calibrate" class="tab" hidden>
+    <div class="row">
+      <form class="panel" id="cal-form">
+        <h2>Nouvelle calibration</h2>
+        <p class="hint">Images normales vérifiées, sous l'éclairage choisi. Elles sont réparties automatiquement en
+          deux groupes disjoints : correction (B2) et seuil (B3). Une calibration n'écrase jamais la précédente.</p>
+        <label>Variante B2
+          <select id="cal-variant">
+            <option value="b2a">B2a — moyenne et écart type par canal</option>
+            <option value="b2b">B2b — normalisation par image</option>
+            <option value="b2c">B2c — covariance (type CORAL)</option>
+            <option value="none">Aucune (B3 seul)</option>
+          </select>
+        </label>
+        <label>Images réservées à B2 (B2a et B2c ; vide avec le modèle factice, B2b ou aucune)
+          <input id="cal-ncorr" type="number" min="0" max="91"></label>
+        <label>α (taux de fausses alarmes visé, fixé par le protocole) <input id="cal-alpha" type="number" value="0.10" readonly></label>
+        <div class="buttons">
+          <label>Nombre <input id="cal-n" type="number" min="1" max="100" value="20"></label>
+          <button type="button" id="cal-generate">Lot synthétique</button>
+          <label class="file">Importer<input id="cal-upload" type="file" accept="image/png,image/jpeg" multiple></label>
+        </div>
+        <p id="cal-count" class="hint">Aucune image.</p>
+        <div id="cal-thumbs" class="thumbs"></div>
+        <label>Opérateur <input id="cal-operator" type="text" autocomplete="name" required></label>
+        <label>Jeton d'accès <input id="cal-token" type="password" autocomplete="off"></label>
+        <label class="check"><input id="cal-confirm" type="checkbox"> Je confirme que toutes ces images sont normales.</label>
+        <button class="primary" id="cal-submit" type="submit">Calibrer</button>
+        <div id="cal-result"></div>
+      </form>
+      <div class="panel grow">
+        <h2>Versions</h2>
+        <div id="cal-list" class="table-wrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-drift" class="tab" hidden>
+    <div id="drift-alarm"></div>
+    <div class="row">
+      <div class="panel grow"><h2>Dérive des statistiques de caractéristiques</h2>
+        <p class="hint">|μ<sub>cible</sub> − μ<sub>source</sub>| / σ<sub>source</sub> par canal, images de calibration.</p>
+        <div id="drift-channels" class="chart"></div></div>
+      <div class="panel grow"><h2>Scores : calibration et images récentes</h2>
+        <div id="drift-scores" class="chart"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-history" class="tab" hidden>
+    <div id="history" class="table-wrap"></div>
+  </section>
+
+  <section id="tab-evaluation" class="tab" hidden>
+    <p class="banner" id="eval-banner">Évaluation sur données synthétiques uniquement.</p>
+    <p id="eval-real" class="hint" hidden>Le modèle réel n'a pas d'évaluation en direct : les mesures sont dans
+      <code>results/visa_exploratoire/</code>.</p>
+    <button id="eval-run">Évaluer sur l'éclairage choisi</button>
+    <div id="eval-table" class="table-wrap"></div>
+  </section>
+</main>
+<footer>LightShift-PatchCore · API v2 · <a href="/docs">documentation de l'API</a></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

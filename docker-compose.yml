@@ -1,0 +1,35 @@
+# LightShift v2 stack. Bound to 127.0.0.1 only.
+#   LIGHTSHIFT_API_TOKEN=<secret> docker compose up --build              # API + web interface on :8000
+#   LIGHTSHIFT_API_TOKEN=<secret> docker compose --profile tracking up   # + MLflow server on :5000
+# The token is never written in this file; /calibrate is refused without it.
+name: lightshift
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    image: lightshift-api:dev
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      LIGHTSHIFT_MODEL: toy
+      LIGHTSHIFT_API_TOKEN: ${LIGHTSHIFT_API_TOKEN:?set LIGHTSHIFT_API_TOKEN in the shell or in .env}
+    volumes:
+      - store:/data/store
+    restart: unless-stopped
+
+  mlflow:
+    profiles: ["tracking"]
+    image: ghcr.io/mlflow/mlflow:v2.6.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri /mlruns --default-artifact-root /mlruns/artifacts
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - mlruns:/mlruns
+
+volumes:
+  store:
+  mlruns:

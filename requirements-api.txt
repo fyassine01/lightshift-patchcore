@@ -1,0 +1,9 @@
+# Runtime of the v2 inspection API image (docker/api.Dockerfile), same pins as requirements.txt and
+# requirements-service.txt. torch and torchvision are installed separately from the CPU wheel index
+# (docs/AUDIT.md W13): torch==2.15.0 torchvision==0.29.2 from https://download.pytorch.org/whl/cpu
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+pillow==13.0.0
+fastapi==0.109.2
+uvicorn==0.27.1
