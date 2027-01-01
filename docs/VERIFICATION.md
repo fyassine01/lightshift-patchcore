@@ -379,3 +379,13 @@ Real VisA photos were read for the first time here, at the user's request and **
 | Documents moved to `docs/archives/` | One-off link check over every Markdown file | 8 files moved, 0 broken relative link | PASS |
 | Frozen files | `git diff` | `src/`, `configs/`, protocol, pilot plan and result tables unchanged by the move | PASS |
 | `legacy-reporting.yml` on GitHub, Docker image | — | Manual workflow not started; image not built | NOT RUN |
+
+### Correction: intermittent failure of the multi-worker smoke test
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| GitHub: Synthetic demo on `663ead7` | [Run 53205564769](https://github.com/fyassine01/lightshift-patchcore/actions/runs/53205564769) on `milestone-3-pilot` | The smoke test step failed; the same commit passed on `main` | FAIL |
+| Probable cause | Old script with a fake second worker, 1 s late | It fails: 60 requests sent one by one can end before the second worker answers. The GitHub log was not read | REPRODUCED |
+| Correction | `test_smoke_multiworker`, 3 tests; two real servers on Windows (`processes`) | Bursts of parallel requests for up to 90 s. A late worker passes; a missing or disagreeing worker still fails | PASS |
+
+The suite now has 29 modules and 491 tests. Only the smoke test changed, not the API.

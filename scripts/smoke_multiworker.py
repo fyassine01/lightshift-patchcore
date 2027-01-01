@@ -5,7 +5,9 @@
 
 Topologies (mock model, synthetic images only, 127.0.0.1):
 * ``workers`` (default, the deployment of docker/api.Dockerfile): ONE ``uvicorn app.api_v2:app --workers N``.
-  Fresh-connection requests are sent until at least two distinct worker PIDs have answered.
+  Small bursts of parallel fresh-connection requests are sent until every requested worker has answered, or
+  until ``--max-seconds``. A fixed number of requests sent one by one is not enough: a worker that starts
+  a few seconds late, or that the kernel rarely picks when all are idle, would fail the test without any fault.
   On Windows, uvicorn 0.27.1 cannot share its listening socket between spawned workers
   (``OSError [WinError 10022]`` in ``sock.listen``): only one worker serves, and the test reports FAIL.
 * ``processes``: N independent single-worker uvicorn servers on N ports, all on the same store directory.
@@ -30,6 +32,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,7 +102,7 @@ def main(argv=None) -> int:
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--workers", type=int, default=2, help="workers (topology workers) or servers (processes)")
     p.add_argument("--topology", choices=("workers", "processes"), default="workers")
-    p.add_argument("--max-requests", type=int, default=60)
+    p.add_argument("--max-seconds", type=float, default=90, help="time allowed for every worker to answer")
     args = p.parse_args(argv)
     env = {**os.environ, "LIGHTSHIFT_STORE_DIR": str(args.store), "LIGHTSHIFT_API_TOKEN": TOKEN,
            "LIGHTSHIFT_MODEL": "toy", "LIGHTSHIFT_LOG_LEVEL": "WARNING",
@@ -122,17 +125,24 @@ def main(argv=None) -> int:
                                                "confirmed_normal": True, "operator": "smoke"}, TOKEN)
         image = call(bases[0], "/demo/sample?lighting=brightness-2&index=7")[0]["image"]
         answers = {}                      # worker pid -> {(active calibration id, adapted score)}
-        for i in range(args.max_requests):
-            base = bases[i % len(bases)]
-            body, pid = call(base, "/predict", {"image": image, "product": PRODUCT, "lighting": "brightness-2"})
-            answers.setdefault(pid, set()).add((body["adapted"]["calibration_id"], round(body["adapted"]["score"], 9)))
-            if len(answers) >= args.workers and i + 1 >= len(bases):
-                break
+        request = {"image": image, "product": PRODUCT, "lighting": "brightness-2"}
+        burst = [bases[i % len(bases)] for i in range(4 * args.workers)]      # every base is asked in each burst
+        sent, deadline = 0, time.monotonic() + args.max_seconds
+        with ThreadPoolExecutor(len(burst)) as pool:
+            while True:
+                for body, pid in pool.map(lambda base: call(base, "/predict", request), burst):
+                    answers.setdefault(pid, set()).add((body["adapted"]["calibration_id"],
+                                                        round(body["adapted"]["score"], 9)))
+                sent += len(burst)
+                if len(answers) >= args.workers or time.monotonic() > deadline:
+                    break
+                time.sleep(0.2)
         distinct = set().union(*answers.values())
-        result.update(calibration_id=cal["calibration_id"], worker_pids_seen=len(answers),
+        result.update(calibration_id=cal["calibration_id"], worker_pids_seen=len(answers), requests=sent,
                       answers=sorted(map(list, distinct)))
-        if len(answers) < 2:
-            result["reason"] = "only one worker answered; multi-worker behaviour not observed"
+        if len(answers) < max(2, args.workers):
+            result["reason"] = (f"only {len(answers)} worker(s) answered in {args.max_seconds:g} s; "
+                                "multi-worker behaviour not observed")
         elif len(distinct) != 1 or next(iter(distinct))[0] != cal["calibration_id"]:
             result["reason"] = "workers disagree on the active calibration or the score"
         else:
@@ -145,6 +155,8 @@ def main(argv=None) -> int:
         if result["status"] != "PASS":
             result["server_log_tails"] = {log.name: log.read_bytes().decode(errors="replace")[-1500:]
                                           for log in sorted(logs.glob("*.log"))}
+            if os.environ.get("GITHUB_ACTIONS") == "true":      # shown on the run page, readable without the log
+                print(f"::error title=Multi-worker smoke test::{result.get('reason')}".replace("\n", " "))
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "PASS" else 1
 

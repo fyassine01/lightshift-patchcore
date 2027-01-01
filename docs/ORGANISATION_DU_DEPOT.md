@@ -58,7 +58,7 @@ lightshift-patchcore/
 | `results/` | [Sommaire des résultats](../results/README.md) |
 | `docs/` | [Sommaire de la documentation](README.md) |
 | `configs/` | `protocol_v2.2.toml` est gelé, avec son empreinte dans `protocol_v2.2.lock.json` |
-| `tests/` | 28 modules, 488 tests, sans vraie image de jeu de données par défaut |
+| `tests/` | 29 modules, 491 tests, sans vraie image de jeu de données par défaut |
 | `scripts/` | `Lancer_Streamlit.cmd` pour l'interface ; outils de contrôle et de démonstration |
 | `outputs/` | Calculs locaux, ignorés par Git |
 
