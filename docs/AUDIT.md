@@ -104,3 +104,17 @@ Legend: ✅ done and matches the spec · ⚠️ done, but differs from the spec 
 |---|---|---|
 | W3 PatchCore differs from the authors' | **Reconciled in a new module**, checked stage by stage against the authors' code (commit `fcaa92f`): identical tensors, embeddings and coreset; scores equal to 5e-7 relative. The old pipeline is kept only for the archived v1 results. Closed only when the reproduction gate passes on MVTec AD (NOT RUN). | `src/lightshift/patchcore.py`, `docs/MILESTONE2_PREP.md` §3 |
 | W4, W8, W11–W15 | Open: milestones 4, 5, 6. | |
+
+## 9. Status on 1 January 2027
+
+Sections 1 to 8 are kept as written on 29 December 2026. What has changed since:
+
+| Finding | Status |
+|---|---|
+| W3 PatchCore differs from the authors' | The gate **ran** on 29 December: PASS under the internal rule (± 2 each, ± 1 mean); the PDF's ± 1 is not met for screw (−1.09). On real images our scores still differ from the authors' command line ([MILESTONE2_DIAGNOSTIC_SCREW.md](MILESTONE2_DIAGNOSTIC_SCREW.md)) |
+| W11, W12 API | Rewritten as API v2 (versioned calibrations, several workers, HTTP 422), uncommitted, mock model only |
+| W13 Docker uses the GPU build | `docker/api.Dockerfile` uses the CPU wheels; **never built** |
+| W4, W8, W14, W15 | Still open: they need the VisA selection and the real runs |
+| Missing items of §4 | B2 mixed and T1–T4: coded and tested on synthetic data. Reverse Distillation, ADShift and the six-page dashboard: not implemented |
+
+Current list: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).

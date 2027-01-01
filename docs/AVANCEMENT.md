@@ -1,5 +1,7 @@
 # Bilan de livraison · LightShift-PatchCore
 
+> **Document archivé (livraison v1, décembre 2026).** Tous les résultats ci-dessous viennent de vraies images MVTec AD, avec le protocole v1 (α = 5 %, F1, 3 catégories). Ils sont exploratoires et **hors protocole gelé v2.2**. Les ablations et comparaisons citées sont partielles. État actuel du projet : [README](../README.md) et [matrice de traçabilité](TRACEABILITY_MATRIX.md).
+
 ## Livraison expérimentale
 
 **Équipe — Abdelbari BENOUARRAK, Yassine FARAH et Saad BENHAIMER.**

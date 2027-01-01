@@ -1,8 +1,12 @@
 # Verification checklist
 
-Updated at the end of each milestone. PASS = the command was run and gave the evidence shown. FAIL = run, did not meet the requirement. NOT RUN = not executed yet; no result is claimed.
+Updated at the end of each milestone. Line numbers that the Milestone 3 plan quotes from this file refer to commit `85a41e4`. PASS = the command was run and gave the evidence shown. FAIL = run, did not meet the requirement. NOT RUN = not executed yet; no result is claimed.
 
-Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. Last run: 29 December 2026, after the gate run at `9a32bee`, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **121 tests, 119 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). With `MVTEC_AD_ROOT` set to the installed MVTec AD: **121 tests, 120 pass, 1 skipped** (the reference clone). Earlier: 110 at `9cfb034`, 106 at `be70117`, 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
+Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -s tests -t . -v`. **Last run: 1 January 2027, 12:34–12:38 UTC, uncommitted tree on `85a41e4`: 447 tests, 444 pass, 0 fail, 3 skipped** (all 25 modules, in two batches of two groups; see the last section).
+
+PASS in this file means that a command gave the evidence shown. It does not mean that a requirement of the project PDF is complete: for that, see [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).
+
+History. Run of 29 December 2026, after the gate run at `9a32bee`, branch `milestone-2-prep`, Windows 11, Python 3.12.10, torch 2.15.0+cpu, no GPU: **121 tests, 119 pass, 2 skipped** (`test_real_prediction_and_calibration` needs `MVTEC_AD_ROOT`; `ReferenceEquivalenceTests` needs `LIGHTSHIFT_PATCHCORE_REF`, and passes when it is set). With `MVTEC_AD_ROOT` set to the installed MVTec AD: **121 tests, 120 pass, 1 skipped** (the reference clone). Earlier: 110 at `9cfb034`, 106 at `be70117`, 99 at `7442aaf`, 72 at `cf31bf6`, 73 at the freeze `5152ec1`, 63 at `57bb192`.
 
 ## Milestone 0: audit
 
@@ -59,18 +63,22 @@ Test command (all rows "unittest"): `.venv/Scripts/python -m unittest discover -
 
 ## Later milestones
 
+Updated on 1 January 2027. "Real" means a run on benchmark images under the frozen protocol.
+
 | Requirement | Chunk | Status |
 |---|---|---|
-| Vanilla PatchCore, authors' setting, 1 % coreset: screw 96.4, pill 97.0, capsule 98.0 (mean ± 1, each ± 2) | 08 | PASS (frozen rule) at `9a32bee`: 95.31 / 97.41 / 97.69, mean gap −0.33; screw is outside the subject's ± 1 by 0.09. See "Milestone 2 gate" below |
-| Pilot: ranking vs calibration loss, synthetic and real lighting | 03 | NOT RUN |
-| B1 (leave one out), B2 a/b/c/mixed, B3, T1–T4 | 02, 05 | NOT RUN |
+| Vanilla PatchCore, authors' setting, 1 % coreset: screw 96.4, pill 97.0, capsule 98.0 (mean ± 1, each ± 2) | 08 | PASS (frozen rule) at `9a32bee`: 95.31 / 97.41 / 97.69, mean gap −0.33. **PDF rule (± 1 each): not met**, screw is outside by 0.09. Written supervisor approval of the ± 2 rule: NOT VERIFIED. See "Milestone 2 gate" below |
+| Pilot: ranking vs calibration loss, synthetic and real lighting | 03 | Code tested on synthetic images. Real: NOT RUN (BLOCKED by D16, D19; no real-lighting data) |
+| B1 (leave one out), B2 a/b/c/mixed, B3, T1–T4 | 02, 05 | Code tested on synthetic images. Real: NOT RUN |
 | Selection of allocation and B2 variant on VisA, then frozen | 04, user | NOT RUN |
 | MVTec AD + shifts, M2AD, n ∈ {10, 20, 30, 50}, 200 draws | 05, 10 | NOT RUN |
-| Reverse Distillation, ADShift, ablations | 05 | NOT RUN |
-| p95 latency, bank size, bank construction time | 03, 05 | NOT RUN |
-| FastAPI `/predict`, `/calibrate`, `/health`, `/metrics` (v2 rules) | 07 | NOT RUN |
+| Reverse Distillation, ADShift | 05 | NOT IMPLEMENTED. v1 has simplified versions of two other comparators, outside the protocol |
+| Ablations: n for B2/B3, B2 variants | 05 | Synthetic runs done. Real: NOT RUN |
+| Ablations: layers, coreset sizes, one B1 family at a time | 05 | Not in the study design. v1 has limited runs on bottle, outside the protocol |
+| p95 latency, bank size, bank construction time | 03, 05 | Toy backbone only. WRN50: NOT RUN |
+| FastAPI `/predict`, `/calibrate`, `/health`, `/metrics` (v2 rules) | 07 | PASS locally with a mock model on synthetic images |
 | Streamlit dashboard, 6 pages | user | NOT RUN |
-| Docker build (CPU torch) | 07 | NOT RUN |
+| Docker build (CPU torch) | 07 | NOT RUN (image never built) |
 | Pre-registration of hypotheses and main comparison, independent date | 06 | NOT RUN |
 | Reproduction by the peer team | 08 | NOT RUN |
 
@@ -169,7 +177,7 @@ Details: [MILESTONE2_FINAL_REPORT.md](MILESTONE2_FINAL_REPORT.md). Gate run on 2
 | Regression suite after the gate | 07 | unittest, with and without `MVTEC_AD_ROOT` | 121 OK (2 skipped); 121 OK (1 skipped) | PASS |
 | CI green on GitHub, gate results commit `9122dec` | 07 | GitHub Actions `verify.yml`, [run 52572642307](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52572642307) | run success, 17:15:32–17:18:10 UTC | PASS |
 | Review of the gate | review | — | frozen gate accepted as PASS (29 December 2026); screw's ± 1 discrepancy left open for the teacher — [MILESTONE2_HANDOVER.md](MILESTONE2_HANDOVER.md) | PASS (frozen rule); ± 1 question open |
-| Authors' code on real screw images | review | proposed in the handover §4 | separate diagnostic; cannot change the gate | NOT RUN (needs approval) |
+| Authors' code on real screw images | review | proposed in the handover §4 | separate diagnostic; cannot change the gate. **Superseded**: run on 29 December 2026, next section | NOT RUN (then); recorded later |
 | Competing methods, B1–B3, M2AD images | review | — | not run | NOT RUN (by rule) |
 
 ## Milestone 2 diagnostic: the authors' code on screw (separate from the gate)
@@ -189,3 +197,173 @@ Details: [MILESTONE2_DIAGNOSTIC_SCREW.md](MILESTONE2_DIAGNOSTIC_SCREW.md). Branc
 | Gate, protocols, targets, main | user | `git diff d748074 HEAD -- results/reproduction configs docs/PROTOCOL.md`; `git rev-parse main` | no change; main `733f2c4`; `milestone-2-prep` at `d748074` | PASS |
 | CI green on GitHub, diagnostic commit `c669d45` | 07 | GitHub Actions `verify.yml`, [run 52581789484](https://github.com/fyassine01/lightshift-patchcore/actions/runs/52581789484) | run success | PASS |
 | Erratum after the read-only audit (documentation only) | audit | values recomputed from the committed `scores.csv` and `batchnorm_check.json`; `git diff` limited to `docs/` | unit mismatch in the score ratios corrected; unsupported conclusion ("steady factor", "features differ") withdrawn; BatchNorm magnitudes completed; side effect separated from an explanation of the gap. AUROC values and Spearman 0.930 unchanged. No file under `results/` or `configs/` changed; nothing re-run | PASS |
+
+## Milestone 3 Stage 4 and Milestone 4 code (synthetic only, not committed)
+
+30 December 2026, branch `milestone-3-pilot`, HEAD `85a41e4`, **working tree not committed**. Status and
+GO/NO-GO: [MILESTONE3_4_STATUS.md](MILESTONE3_4_STATUS.md). Stage 4: [MILESTONE3_STAGE4_REPORT.md](MILESTONE3_STAGE4_REPORT.md).
+Every row ran on synthetic images or arrays. Every step from 16:18 UTC ran under the benchmark-access audit hook,
+which recorded **0 protected-path events**. The evidence is archived outside Git; the locations are in
+[EVIDENCE_ARCHIVE.md](EVIDENCE_ARCHIVE.md). The logs of the demo, server-test and study steps after 16:42 UTC were archived on
+1 January 2027 only.
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| Plan revision 7 and frozen protocols unchanged | user | SHA-256 of the plan; `runlog.config_hash` against both lock files; `git diff --quiet HEAD` on the protocols, `results/` and the plan | plan `5c6416df…1dda`; v2.1 `2b07012e…` MATCH; v2.2 `a39069a0…` MATCH; no difference | PASS |
+| Stage 4 software checks (AU-PRO acceleration, bootstrap timing, WRN50 workload) | plan §17 | `experiments/m3_aupro_validation.py`, `m3_bootstrap_timing.py`, `m3_synthetic_resource_test.py` | largest error 2.97e-4; 154.9 s per 1,000 resamples; chewinggum workload exit 0 (Run 2, **not under the audit hook**) | PASS |
+| Stage 4 resource checks (D12, R6) | plan D12, R6 | Run 2 sampler; free-disk reading | D12 5.65 GB needed, 4.36 GB available; R6 7.08 GB needed, 3.47 GB free after Run 2, 1.54 GB at 17:15 UTC (drop not attributable to any process started here) | BLOCKED |
+| Stage 3 refusal test: rewritten version at least as strict as the accepted original | plan | scratchpad `mutation_stage3_v2.py` (4 mutants of `access._refuse` × 2 states of a fake root, side effect measured per mutant) | the rewritten test (`tests/test_m3_core.py`) fails on every mutant with a side effect and passes on every case without one; the original fails whenever `outputs/milestone3` exists, even with no mutant (a false FAIL, which is why it was rewritten) | PASS |
+| Full suite after the Phase C code | 07 | unittest discover, with `check_worktree.py snapshot`/`verify` | **349 tests, 346 pass, 0 fail, 3 skipped** (16:58–17:02 UTC); worktree verify PASS. Earlier the same day: 321 tests, 318 pass, 3 skipped | PASS |
+| Baselines T1–T4, B3-tol, B2m (code and unit tests) | chunk05, chunk03, P19 | `tests/test_methods_baselines.py` | 28 tests: spec validation; B2m with w = 1 equals B2a; grey-world and histogram matching; T1/T2 bank sizes; T1/T2 source threshold re-scored; T4 formula and leakage; B3-tol refused below 29; P3 allocation; P8 dry-run rule | PASS |
+| Windows store retry | engineering | `StoreRetryTests`; 15 repeats of `test_concurrent_calibrations_and_predictions` | transient `PermissionError` retried; a persistent one re-raised after 100 attempts; 15/15 repeats PASS | PASS |
+| Full synthetic study (row added on 1 January 2027) | DECISIONS_PENDING, P3 | `next_study.py --qr all --seeds 0 1 2 --draws 3` | QR3 2,304 records; QR4 171 run, 9 NOT RUN; QR5 9; QR6 270 run, 30 NOT RUN; baselines 2,592 run, 48 NOT RUN. **Stopped during the allocation study**: no record of it, no exit code | INCOMPLETE; completed on 1 January 2027 |
+| Synthetic demo after Phase C | 07 | `scripts/demo_synthetic.py` | exit 0, 22 s | PASS |
+| Multi-server store, `processes` topology | 07 | `scripts/smoke_multiworker.py --topology processes` | 2 servers, same calibration and score | PASS |
+| Multi-server store, `workers` topology (uvicorn `--workers 2`) on Windows | 07 | same, `--topology workers` | 5 of 6 PASS. 1 failed on a uvicorn start-up race on Windows (WinError 10022 in `sock.listen`), not a store defect. The first run, with the old script, hung on a pipe | INCOMPLETE on Windows; Linux CI NOT RUN |
+| Decision evidence E1–E6 | DECISIONS_PENDING | `experiments/decision_evidence.py` | exit 0; numbers in [DECISIONS_PENDING.md](DECISIONS_PENDING.md) | PASS (evidence only; decides nothing) |
+| Docker Compose configuration | 07 | `docker compose config` (no build, no pull) | valid; refuses to start without `LIGHTSHIFT_API_TOKEN` | PASS |
+| Docker image build | 07 | — | not authorized | NOT RUN |
+| New workflows on GitHub | 07 | — | YAML parses; no push authorized | NOT RUN |
+| VisA pilot (Stage 6), VisA selection (P7/P8), M2AD, MVTec AD + shifts | plan, protocol | — | supervisor's written confirmation (D16) and OSF registration (D19) missing; resources BLOCKED | NOT RUN (BLOCKED) |
+| Pre-registration | chunk06, D19 | — | [PREREGISTRATION_DRAFT.md](PREREGISTRATION_DRAFT.md): **draft, not registered** | NOT RUN |
+
+## Phase 1 of 1 January 2027: backup, documentation, synthetic studies
+
+Uncommitted tree on `85a41e4`. **Synthetic data only; no number below is a scientific result.** No code, configuration,
+protocol or file under `results/` was changed. Every Python step below ran under the benchmark-access audit hook except the
+launcher and the merge, which read only the synthetic records: 0 protected-path events. OS-level monitoring: NOT RUN.
+
+| Requirement | Source | Test or command | Evidence | Status |
+|---|---|---|---|---|
+| Backup of all branches and of the 74 changed files | user | `git bundle verify`; restore into an empty folder | same HEAD, same `git status`, 74 files equal by SHA-256, all 239 non-ignored files equal by blob id. Same disk as the repository | PASS |
+| Resource gate before the runs | user; rules D12, R6 | `resources.resource_gate` before each batch of at most 3 processes | 7 of 7 PASS: 4.31 GB needed, peak 1.15 GB per process. Not the gate of the real pilot | PASS (toy runs) |
+| P3 allocation study, same settings as the interrupted run | P3, P4 | `next_study.py --qr p3`, 15 parts (5 families × 3 seeds), 3 draws | 4,590 records, exactly the cells of the design, 0 NOT RUN, 0 duplicates. The P8 dry run accepts no B2+B3 allocation at n = 50, as can happen by chance with so few images ([REMAINING_WORK_PLAN.md](REMAINING_WORK_PLAN.md) §1) | PASS (software) |
+| QR4 at the design's minimum of 20 draws | chunk03 | `next_study.py --qr qr4 --draws 20`, seeds 0–4 | 1,900 run, 15 NOT RUN (n_calibration = 0, 1 or 5, below the minimum of 9). The 180 records of 30 December are reproduced exactly | PASS (software) |
+| Full suite after the documentation changes | 07 | unittest, 21 modules in four parallel groups | 349 tests, 346 pass, 0 fail, 3 skipped (MVTec images, authors' clone, Windows symlink privilege); no file changed by the tests | PASS |
+| Frozen protocols, plan and results unchanged | user | `git diff --quiet HEAD`; SHA-256 of the plan | no difference; plan `5c6416df…1dda` | PASS |
+| GitHub CI on this work | 07 | — | not committed, not pushed | NOT RUN |
+
+## Task S1 of 1 January 2027: coreset and single-family B1 ablations
+
+Uncommitted tree on `85a41e4`. **Synthetic data only; no number below is a scientific result, and no conclusion is drawn.**
+The criteria are those of [REMAINING_WORK_PLAN.md](REMAINING_WORK_PLAN.md) §3. The 31 study and test steps ran under the
+benchmark-access audit hook; the in-memory defect checks did not, and use synthetic images only. OS-level monitoring: NOT RUN.
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| 1. Planned cells | `next_study.py --plan`; `test_study_ablations` | A2: 96 cells, 96 run, 0 NOT RUN. A4: 80 cells, 65 run, 15 NOT RUN | PASS |
+| Full run, protocol seeds 0–4 | `next_study.py --qr a2-coreset`, `--qr a4-b1-family`, one seed per process | A2: 480 records run. A4: 325 run, 75 NOT RUN. Exactly the cells of the design for every seed | PASS (software) |
+| 2. No shared bank | `test_study_ablations.CacheTests` | Cells that differ only by size or by families get different banks, and each record is the same alone or in a shared run. With the old cache key put back (in memory), the tests fail | PASS |
+| 2. Equal budgets | Record files read back | 240 of 240 pairs equal in vectors and bytes: 7 (448 B), 76 (4,864 B) and 192 (12,288 B), which is `int(768 × percentage)`. A4 banks: 76 vectors, 4,864 B | PASS |
+| 3. Never scored on a contained family | `test_study_ablations.SkippedCellTests` | 15 cells NOT RUN with the P13 reason; forcing one raises `ShiftLeakError`; the bank is checked again just before scoring | PASS |
+| 4. Older records and values | Rerun compared with the older record files | Bit-identical: QR3 2,304 of 2,304; QR4 180 of 180 (30 December) and 1,915 of 1,915 (1 January); baselines 2,640 of 2,640; QR6 300 of 300. The allocation study was not rerun; its 4,590 older records still validate | PASS |
+| 5. Real datasets refused | `--dataset` with each real name, for both new groups | exit code 2 | PASS |
+| 6. Full suite | unittest, 22 modules in four parallel groups | 373 tests, 370 pass, 0 fail, 3 skipped (MVTec images, authors' clone, Windows symlink privilege); no file changed by the tests; 0 protected-path events | PASS |
+| 7. Probe and resource gate | One-seed probe, then `resources.resource_gate` before each batch | Peak 1.15 GB per process; all 7 study batches, the extra regression batch and the suite passed the gate. Not the gate of the real pilot | PASS (toy runs) |
+| 8. Frozen files | SHA-256 before and after; `git diff --quiet HEAD` | Protocols, locks, plan revision 7 and the 72 files of `results/` unchanged | PASS |
+| 9. Banner | First line of each table | Present in the four summary files | PASS |
+| Backup on a separate drive or machine | — | This machine has one physical disk and no external drive connected | NOT VERIFIED |
+| Real-data runs of A2 and A4; GitHub CI | — | Not authorized; not pushed | NOT RUN |
+
+## Task S2 of 1 January 2027: layer ablation (layer2, layer3, both)
+
+Uncommitted tree on `85a41e4`. **Synthetic data only; no number below is a scientific result, and no conclusion is drawn.**
+The 38 study and test steps ran under the benchmark-access audit hook; the in-memory defect checks did not, and use synthetic
+images only. OS-level monitoring: NOT RUN.
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| Planned and executed cells | `next_study.py --plan`, then `--qr a1-layers`, protocol seeds 0–4 | 48 cells (3 settings × 16 conditions, vanilla PatchCore): 48 run, 0 NOT RUN. 240 records, 80 per setting, exactly the cells of the design | PASS (software) |
+| Same splits and seeds | `split_sha256` in each record (IDs and pixels of every group) | One hash per seed, the same for the three settings and equal to the split the other studies build for that seed | PASS |
+| Same number of bank vectors | Record files read back; `test_study_layers` | 76 in every setting (10 % of the 768 patches of the reference setting) | PASS |
+| Dimensions, bytes and sizes recorded | Table below | Measured with `ndarray.nbytes`, for the toy study and for the real class | PASS |
+| Configuration and tests | `configs/study_next.toml` `[ablation_layers]` (draft); `tests/test_study_layers.py` | 21 tests. Five defects put back in memory (cache key without layers, budget from each setting's own patches, layers ignored, split differing by setting, tables mixing settings) are all detected | PASS |
+| Older results reproduced | Rerun compared with the older record files | Bit-identical: QR3 2,304; QR4 180 (30 December) and 1,915 (1 January); S1 480 and 400; baselines 2,640; QR6 300. The allocation study was not rerun; its 4,590 older records still validate | PASS |
+| Full suite | unittest, 23 modules in four parallel groups | 394 tests, 391 pass, 0 fail, 3 skipped (MVTec images, authors' clone, Windows symlink privilege); no file changed by the tests; 0 protected-path events | PASS |
+| Resource gate | `resources.resource_gate` before every batch | All PASS. Peak committed memory: 1.15 GB per study process, 1.70 GB for the WRN50 measurement. Not the gate of the real pilot | PASS (toy runs) |
+| Frozen files | SHA-256 before and after; `git diff --quiet HEAD` | Protocols, locks, plan revision 7, `patchcore.py` and the 72 files of `results/` unchanged | PASS |
+| Backup on a separate drive or machine | — | This machine has one physical disk and no external drive connected | NOT VERIFIED |
+| Real-data run of A1; GitHub CI | — | Not authorized; not pushed | NOT RUN |
+
+Memory, measured. The real class is WRN50 `PatchCore` with **random weights**, 12 images made in memory, 1 % coreset.
+
+| Setting | Bank (toy study) | Bank (real class) | Candidate patches per image (real class) | Candidate bytes, 12 images (real class) |
+|---|---|---|---:|---:|
+| layer2 | 76 × 32 = 9,728 B | 94 × 1,024 = 385,024 B | 784 | 38,535,168 |
+| layer3 | 76 × 32 = 9,728 B | 94 × 1,024 = 385,024 B | 196 | 9,633,792 |
+| layer2 + layer3 | 76 × 32 = 9,728 B | 94 × 1,024 = 385,024 B | 784 | 38,535,168 |
+
+- **The banks have equal bytes** because the reference pipeline pools every setting to 1,024 dimensions. The raw maps have 512,
+  1,024 and 1,536 channels: a pipeline that kept them would not give equal memory.
+- **The rest is not equal.** layer3 alone chooses its bank among four times fewer patches, so the same number of vectors is 4 %
+  of its patches instead of 1 % (40 % instead of 10 % in the toy study). It also scores four times fewer patches per image.
+- The toy network of this ablation is not the one of the other groups. Its numbers must not be compared with theirs.
+
+## Task S3 of 1 January 2027: AP, F1 and AU-PRO in the study records
+
+Uncommitted tree on `85a41e4`. **Synthetic data only; no number below is a scientific result, and no conclusion is drawn.**
+Definitions: [METRICS.md](METRICS.md). The formulas already existed in `metrics.py`, which did not change; the task verified them
+and added input checks, undefined values, the origin of the F1 threshold, and their place in the records. The 57 study and test
+steps ran under the benchmark-access audit hook; the in-memory defect checks and the AP recheck did not, and use synthetic data
+only. OS-level monitoring: NOT RUN.
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| AP against independent references | `test_secondary_metrics` | Exact fractions written from the definition and scikit-learn: equal to 12 decimals, ties included. AP recomputed from the saved raw scores of all 8,111 run records: largest difference 3.3 × 10⁻¹⁶ | PASS |
+| F1 against independent references | same | Exact fractions and scikit-learn: equal to 12 decimals. In all 8,111 records, F1 equals the value computed from the recorded FPR and recall | PASS |
+| AU-PRO against independent references | same | Exact fractions with a separate region search: 12 decimals. Weighted partial AUC of scikit-learn: 10 decimals. The MVTec evaluation code was not used: it is not on this machine | PASS |
+| Datasets: normal only, defect only, imbalanced (5 % and 95 % defects), mixed | same | On the metrics alone and through a fitted detector with its maps | PASS |
+| Undefined values and invalid inputs | same | `None` with a reason; invalid input raises an error | PASS |
+| AU-PRO respects its limit | same | Changing every pixel below the first threshold over the limit changes nothing. A perfect map gives 1, a constant map gives limit / 2 | PASS |
+| AP: positive class and defect rate | same | Gaussian detector of AUROC 0.92: AP 0.97 at 73 % defects and 0.54 at 5 %, equal to the analytic values within 0.01; an uninformative detector gets the defect rate | PASS |
+| F1 never selects its threshold with test labels | same | Same threshold with swapped test labels and with another test set; bare numbers, unknown rules and calibration on a test image are refused | PASS |
+| The tests can fail | 11 defects put back in memory | 10 detected at once. Swapping the names of the 0.30 and 0.05 limits was **not** detected at first; a test was added, and it is now | PASS after a fix |
+| Existing behaviour kept | Rerun without the option | Bit-identical: QR3 2,304; QR4 1,915 (and 180 of 30 December); baselines 2,640; QR6 300; A1 240; A2 480; A4 400. With the option, every older value is also identical. The allocation study was not rerun; its 4,590 older records still validate | PASS |
+| New metrics in the records | `next_study.py --secondary-metrics` | 8,111 records run, 168 NOT RUN for the reasons already known. AU-PRO undefined in the 135 perspective records, as the protocol requires | PASS (software) |
+| Full suite | unittest, 24 modules | 425 tests, 422 pass, 0 fail, 3 skipped (MVTec images, authors' clone, Windows symlink privilege); no file changed by the tests; 0 protected-path events | PASS |
+| Resource gate | `resources.resource_gate` before every batch | All 16 study batches PASS. The first attempt at the suite was **BLOCKED** (4.64 GB available, 5.75 GB needed for four groups) and did not start; the same tests then ran two groups at a time, each batch after a PASS | PASS (toy runs) |
+| Frozen files | SHA-256 before and after; `git diff --quiet HEAD` | Protocols, locks, plan revision 7, `metrics.py`, `patchcore.py` and the 72 files of `results/` unchanged | PASS |
+| Backup on a separate drive or machine | — | One physical disk, no external drive connected. The local backups give **no** protection against a disk failure | NOT VERIFIED |
+| Real-data values of these metrics; GitHub CI | — | Not authorized; not pushed | NOT RUN |
+
+The synthetic test sets of the study have 50 % defects, so their AP values cannot be compared with those of a benchmark.
+
+## Task S4 of 1 January 2027: common record format for external comparison methods
+
+Uncommitted tree on `85a41e4`. **Synthetic data only. This is an interface: no external method was trained, run or compared, and
+C1 and C2 are still NOT RUN.** Format and limits: [COMPARATORS.md](COMPARATORS.md), written before the code.
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| Compatibility with the existing PatchCore records | Every saved record read and written again, before and after the change | 26,770 records in 22 files: all valid, all byte-identical | PASS |
+| Same computation as for PatchCore | `test_study_comparators`: PatchCore passed through the external format | All metrics equal to those of the existing runner to 12 decimals, in four cases: vanilla, B3, B2a+B3, and a shift that moves pixels | PASS |
+| No label reaches the external method | same | The request holds neutral IDs in a mixed order, no label and no real ID. Real IDs do reveal the label | PASS |
+| No leak between groups | same | Fitting or correcting on a test or calibration image is refused; so are another split, condition, seed or draw | PASS |
+| Invalid exports are refused | same | 19 cases, among them an added threshold, a missing image, a non-finite score and adaptation on the test set | PASS |
+| An interface check cannot pass for a comparison | same | The schema refuses a RUN record with role C1 or C2, or with a trained method; summary tables carry a note | PASS |
+| The tests can fail | 13 defects put in throwaway copies of the code | 13 detected; the unchanged copy passes | PASS |
+| Full suite | unittest, 25 modules | 447 tests, 444 pass, 0 fail, 3 skipped (same reasons as for S3); no file changed by the tests; 0 protected-path events | PASS |
+| Resource gate | `resources.resource_gate` | Four groups at once: **BLOCKED** (5.69 GB available, 5.75 GB needed), not started. Two groups at a time: PASS, twice | PASS |
+| Frozen files | SHA-256, `git diff --quiet HEAD` | Protocols, locks, `results/` and `configs/` unchanged | PASS |
+| External methods trained or compared; real data; GitHub CI | — | Not authorized; not pushed | NOT RUN |
+
+The older studies were not rerun: `runner.py`, `metrics.py` and `conformal.py` did not change in this task.
+
+## 1 January 2027 (evening): exploratory VisA study, real model in the API, Streamlit results tab, documentation
+
+Real VisA photos were read for the first time here, at the user's request and **without** D16 or D19. Report:
+[RAPPORT_VISA_EXPLORATOIRE.md](RAPPORT_VISA_EXPLORATOIRE.md).
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| Fast computation equals the project classes | `test_visa_exploratory` | B2a, B2b, B2c, nearest neighbours and alarm rates agree on synthetic features | PASS |
+| Independent path gives the same bank | `scripts/export_bank_artifact.py --object pcb1` | 1,176 vectors and source threshold 3.346, as in the study | PASS |
+| Study complete | `experiments/visa_exploratory.py`, 4 objects | 72 of 72 conditions, no error | PASS |
+| Pilot objects unseen | `test_pilot_objects_are_refused` | The script refuses them | PASS |
+| Real model through the API | `test_service_patchcore_model` (random weights), one manual run on `pcb1` | Calibration, prediction, refusal of reused images and damaged files | PASS |
+| Web page of the API with the real model | — | Not opened in a browser | NOT RUN |
+| Streamlit: both tabs | `PageTest` in its own environment, Chrome by hand | Full path, filters and launcher | PASS |
+| Figures in the documents | One-off script against `results/visa_exploratoire/decalages.csv` | 72 values, 0 wrong; no broken relative link | PASS |
+| Full suite | unittest, 28 modules, three parallel parts | 488 tests, 484 pass, 0 fail, 4 skipped | PASS |
+| Frozen files | `git diff`, SHA-256 | Protocol files and older results unchanged; no `visa_selection.json` | PASS |
+| GitHub CI, Docker image | — | Not pushed, not built | NOT RUN |

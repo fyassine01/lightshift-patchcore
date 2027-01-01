@@ -91,7 +91,7 @@ docker build -t lightshift-patchcore .
 docker run --rm -p 127.0.0.1:8765:8000 -v torch-cache:/root/.cache/torch lightshift-patchcore
 ~~~
 
-Libérer le port 8765 si la démonstration Python l’occupe. Le premier lancement dans un cache vide télécharge les poids. Le workflow GitHub Actions (`.github/workflows/verify.yml`) vérifie les tests unitaires, reconstruit les synthèses des scores et régénère le rapport PDF à chaque push et pull request. Les images privées du jeu de données ne sont pas nécessaires aux tests de CI. Les images MVTec AD sont disponibles auprès de MVTec sous licence CC BY-NC-SA 4.0.
+Libérer le port 8765 si la démonstration Python l’occupe. Le premier lancement dans un cache vide télécharge les poids. Sur les commits déjà poussés, le workflow GitHub Actions (`.github/workflows/verify.yml`) vérifie les tests unitaires, reconstruit les synthèses des scores et régénère le rapport PDF. Dans la version locale non commitée, `verify.yml` n’exécute plus que les tests et un contrôle de non-modification ; les scripts v1 passent dans le workflow manuel `legacy-reporting.yml`. **Ces nouveaux workflows n’ont encore jamais été exécutés sur GitHub**, et l’image Docker n’a jamais été construite. Les images privées du jeu de données ne sont pas nécessaires aux tests de CI. Les images MVTec AD sont disponibles auprès de MVTec sous licence CC BY-NC-SA 4.0.
 
 ## Parcours de démonstration pour la soutenance
 
@@ -103,3 +103,59 @@ Libérer le port 8765 si la démonstration Python l’occupe. Le premier lanceme
 ## Sources et droits
 
 MVTec fournit les images et les annotations sous la licence [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Le masque de la figure de localisation est redimensionné depuis `bottle/ground_truth/broken_large/000_mask.png` de [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad). Le masque dérivé conserve cette licence. L’archive fournit les descripteurs et les scores produits par l’étude, ainsi qu’un exemple de masque et de carte. Les images RGB originales et les poids ImageNet sont acquis séparément.
+
+## Jalons 3 et 4 : vérifications de développement (données synthétiques uniquement)
+
+Les commandes ci-dessous n’ouvrent aucune image VisA, MVTec AD, MVTec AD 2 ou M2AD. Elles produisent des
+images synthétiques en mémoire ; **aucun nombre qu’elles écrivent n’est un résultat scientifique**. Les sections
+précédentes décrivent la livraison v1 archivée et restent inchangées. Le protocole gelé (`docs/PROTOCOL.md`,
+v2.2) et le plan du jalon 3 (révision 7) ne sont pas modifiés.
+
+~~~powershell
+# Installation (API v2 et tests)
+.\.venv\Scripts\python -m pip install -r requirements.txt -r requirements-api.txt -r requirements-test.txt
+.\.venv\Scripts\python -m pip install --no-build-isolation --no-deps -e .
+
+# Suite complète, avec contrôle de non-modification de l’arbre de travail
+.\.venv\Scripts\python scripts/check_worktree.py snapshot $env:TEMP\avant.json
+.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python scripts/check_worktree.py verify $env:TEMP\avant.json
+
+# Chaîne complète sur données synthétiques, puis serveurs concurrents
+.\.venv\Scripts\python scripts/demo_synthetic.py --out $env:TEMP\demo
+.\.venv\Scripts\python scripts/smoke_multiworker.py --store $env:TEMP\mw_store --topology processes   # sous Windows
+.\.venv\Scripts\python scripts/smoke_multiworker.py --store $env:TEMP\mw_store                         # Linux / CI : uvicorn --workers 2
+
+# Éléments de preuve pour les décisions ouvertes (E1–E6, docs/DECISIONS_PENDING.md)
+.\.venv\Scripts\python experiments/decision_evidence.py --out $env:TEMP\decision_evidence
+
+# Étude QR3–QR6, lignes de base T1–T4, B3-tol, B2m et étude d’allocation P3 (synthétique)
+.\.venv\Scripts\python experiments/next_study.py --plan
+.\.venv\Scripts\python experiments/next_study.py --qr all --seeds 0 1 2 --draws 3 --out $env:TEMP\next_study
+
+# Mêmes études avec l’AP (et le taux de défauts), le F1 et l’AU-PRO à 0,30 et 0,05 : définitions dans docs/METRICS.md
+.\.venv\Scripts\python experiments/next_study.py --qr qr3 --seeds 0 1 2 --draws 3 --secondary-metrics --out $env:TEMP\qr3_secondary
+
+# Ablation A1 (couches : layer2, layer3, les deux), synthétique, puis mémoire de la vraie classe (WRN50, poids aléatoires)
+.\.venv\Scripts\python experiments/next_study.py --qr a1-layers --seeds 0 1 2 3 4 --out $env:TEMP\a1
+.\.venv\Scripts\python experiments/layer_bank_memory.py --out $env:TEMP\layer_bank_memory.json
+
+# Ablations A2 (taille du coreset) et A4 (une seule famille dans la banque B1), synthétique
+.\.venv\Scripts\python experiments/next_study.py --qr a2-coreset --seeds 0 1 2 3 4 --out $env:TEMP\a2
+.\.venv\Scripts\python experiments/next_study.py --qr a4-b1-family --seeds 0 1 2 3 4 --out $env:TEMP\a4
+~~~
+
+`--dataset` n’accepte que `synthetic` : toute autre valeur est refusée (code de sortie 2). L’étude `p3`
+écrit `p8_selection_dry_run.json`, une **simulation** de la règle de sélection P8 : elle ne choisit rien pour
+l’étude et n’écrit jamais `configs/visa_selection.json` (P21). Les paramètres T1 (`synthetic_t1_budget`),
+T2 (`synthetic_t2_mode`) et B2m (`synthetic_b2m_weight`) viennent de `configs/study_next.toml`, section
+`[baselines]`, statut `preliminary` : ce sont des valeurs de démonstration, pas des choix scientifiques.
+
+Résultat attendu par graine : A1, 48 cellules exécutées ; A2, 96 cellules exécutées ; A4, 65 exécutées et 15 NOT RUN, car la banque contient la
+famille testée (règle P13). Ces ablations n’utilisent aucune image cible : un seul tirage par graine, quel que soit `--draws`.
+
+Le test de ressources du jalon 3 (`experiments/m3_synthetic_resource_test.py`, WRN50 à poids aléatoires,
+environ 2 h par objet sur le processeur) et son rapport sont décrits dans
+`docs/MILESTONE3_STAGE4_REPORT.md`. Le pilote réel sur VisA (étape 6) n’est pas autorisé : il nécessite la
+confirmation écrite de l’encadrant (D16) et l’enregistrement OSF (D19), ainsi que la mémoire et le disque
+exigés par D12 et R6.
