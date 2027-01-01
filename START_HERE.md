@@ -19,6 +19,7 @@ prend des pièces normales pour des défauts. LightShift corrige ce problème sa
 
 | Je veux… | Fichier |
 |---|---|
+| Comprendre le fonctionnement en un schéma | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Les chiffres à citer | [docs/CHIFFRES_CLES.md](docs/CHIFFRES_CLES.md) |
 | Le rapport sur vraies images | [docs/RAPPORT_VISA_EXPLORATOIRE.md](docs/RAPPORT_VISA_EXPLORATOIRE.md) |
 | L'état de chaque phase | [docs/phases/](docs/phases/) |

@@ -32,10 +32,12 @@ Première visite : lire d'abord [START_HERE.md](../START_HERE.md).
 
 | Document | Contenu |
 |---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Schéma du fonctionnement et couches du logiciel |
 | [STREAMLIT_DEMO.md](STREAMLIT_DEMO.md) | Interface Streamlit |
-| [ENGINEERING_GUIDE.md](ENGINEERING_GUIDE.md) | API, page web, architecture |
+| [ENGINEERING_GUIDE.md](ENGINEERING_GUIDE.md) | API, page web, modules en détail |
 | [REPRODUIRE.md](REPRODUIRE.md) | Commandes pour refaire les calculs |
 | [ORGANISATION_DU_DEPOT.md](ORGANISATION_DU_DEPOT.md) | Rôle de chaque dossier |
+| [../r.md](../r.md) | Consignes pour construire l'interface React |
 
 ## Règles scientifiques
 

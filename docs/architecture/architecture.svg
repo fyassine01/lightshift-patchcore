@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 800" width="1290" height="800" role="img" aria-labelledby="t d" font-family="Archivo, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Architecture de LightShift-PatchCore</title>
+<desc id="d">Trois étapes. 1 : des photos normales construisent une mémoire et un seuil d'origine. 2 : quand la lumière change, des photos normales du nouvel éclairage servent à aligner les mesures (B2) et à recalculer le seuil (B3). 3 : chaque nouvelle photo reçoit un score, comparé au seuil, qui donne la décision.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a5a29c"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a26"/></marker></defs>
+<rect width="1290" height="800" rx="10" fill="#0b0b0c"/>
+<circle cx="42" cy="40" r="10" fill="#ff5a26"/><path d="M42 30a10 10 0 0 0 0 20z" fill="#f3f1ec"/>
+<text x="64" y="47" font-size="22" font-weight="700" fill="#f3f1ec">LightShift-PatchCore : de la photo à la décision</text>
+<text x="30" y="98" font-size="18" font-weight="700" fill="#f3f1ec">1. Construire <tspan font-weight="400" font-size="15" fill="#a5a29c">une seule fois, sous l'éclairage d'origine</tspan></text>
+<text x="30" y="328" font-size="18" font-weight="700" fill="#f3f1ec">2. Recalibrer <tspan font-weight="400" font-size="15" fill="#a5a29c">quand la lumière change, sans réentraîner</tspan></text>
+<text x="30" y="558" font-size="18" font-weight="700" fill="#f3f1ec">3. Inspecter <tspan font-weight="400" font-size="15" fill="#a5a29c">chaque nouvelle photo</tspan></text>
+<rect x="30" y="120" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="44" y="151" font-size="17" font-weight="700" fill="#f3f1ec">Photos normales</text>
+<text x="44" y="175" font-size="14" fill="#b9b6b0">B1, facultatif : ajoute</text>
+<text x="44" y="195" font-size="14" fill="#b9b6b0">d'autres éclairages</text>
+<rect x="240" y="120" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="254" y="151" font-size="17" font-weight="700" fill="#f3f1ec">WideResNet-50</text>
+<text x="254" y="175" font-size="14" fill="#b9b6b0">mesures de chaque zone</text>
+<text x="254" y="195" font-size="14" fill="#b9b6b0">(layer2 + layer3)</text>
+<rect x="450" y="120" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="464" y="151" font-size="17" font-weight="700" fill="#f3f1ec">Résumé</text>
+<text x="464" y="175" font-size="14" fill="#b9b6b0">statistiques d'origine</text>
+<text x="464" y="195" font-size="14" fill="#b9b6b0">et coreset 1 %</text>
+<rect x="660" y="120" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="674" y="151" font-size="17" font-weight="700" fill="#f3f1ec">Mémoire</text>
+<text x="674" y="175" font-size="14" fill="#b9b6b0">zones typiques des</text>
+<text x="674" y="195" font-size="14" fill="#b9b6b0">pièces normales</text>
+<rect x="870" y="120" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="884" y="151" font-size="17" font-weight="700" fill="#f3f1ec">Seuil d'origine</text>
+<text x="884" y="175" font-size="14" fill="#b9b6b0">20 autres photos</text>
+<text x="884" y="195" font-size="14" fill="#b9b6b0">normales (PatchCore)</text>
+<rect x="30" y="350" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="44" y="381" font-size="17" font-weight="700" fill="#f3f1ec">Photos normales</text>
+<text x="44" y="405" font-size="14" fill="#b9b6b0">du nouvel éclairage</text>
+<text x="44" y="425" font-size="14" fill="#b9b6b0">(30 conseillées)</text>
+<rect x="240" y="350" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="254" y="381" font-size="17" font-weight="700" fill="#f3f1ec">WideResNet-50</text>
+<text x="254" y="405" font-size="14" fill="#b9b6b0">même réseau,</text>
+<text x="254" y="425" font-size="14" fill="#b9b6b0">jamais réentraîné</text>
+<rect x="450" y="350" width="180" height="96" rx="6" fill="#18181a" stroke="#ff5a26" stroke-width="2"/>
+<text x="464" y="381" font-size="17" font-weight="700" fill="#ff7a4d">B2 : aligner</text>
+<text x="464" y="405" font-size="14" fill="#d6d3cd">ramène les mesures vers</text>
+<text x="464" y="425" font-size="14" fill="#d6d3cd">l'origine (facultatif)</text>
+<rect x="660" y="350" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="674" y="381" font-size="17" font-weight="700" fill="#f3f1ec">Scores</text>
+<text x="674" y="405" font-size="14" fill="#b9b6b0">distance à la mémoire</text>
+<rect x="870" y="350" width="180" height="96" rx="6" fill="#18181a" stroke="#ff5a26" stroke-width="2"/>
+<text x="884" y="381" font-size="17" font-weight="700" fill="#ff7a4d">B3 : nouveau seuil</text>
+<text x="884" y="405" font-size="14" fill="#d6d3cd">vise 10 % de fausses</text>
+<text x="884" y="425" font-size="14" fill="#d6d3cd">alarmes en moyenne</text>
+<rect x="30" y="580" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="44" y="611" font-size="17" font-weight="700" fill="#f3f1ec">Photo à contrôler</text>
+<text x="44" y="635" font-size="14" fill="#b9b6b0">carré central analysé</text>
+<rect x="240" y="580" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="254" y="611" font-size="17" font-weight="700" fill="#f3f1ec">WideResNet-50</text>
+<text x="254" y="635" font-size="14" fill="#b9b6b0">mêmes mesures</text>
+<rect x="450" y="580" width="180" height="96" rx="6" fill="#18181a" stroke="#ff5a26" stroke-width="2"/>
+<text x="464" y="611" font-size="17" font-weight="700" fill="#ff7a4d">B2 : aligner</text>
+<text x="464" y="635" font-size="14" fill="#d6d3cd">même correction</text>
+<rect x="660" y="580" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="674" y="611" font-size="17" font-weight="700" fill="#f3f1ec">Score</text>
+<text x="674" y="635" font-size="14" fill="#b9b6b0">distance à la mémoire</text>
+<text x="674" y="655" font-size="14" fill="#b9b6b0">+ carte de chaleur</text>
+<rect x="870" y="580" width="180" height="96" rx="6" fill="#18181a" stroke="#57555a" stroke-width="1"/>
+<text x="884" y="611" font-size="17" font-weight="700" fill="#f3f1ec">Score &gt; seuil ?</text>
+<text x="884" y="635" font-size="14" fill="#b9b6b0">compare au seuil B3</text>
+<rect x="1080" y="580" width="180" height="96" rx="6" fill="#f3f1ec" stroke="#f3f1ec" stroke-width="1"/>
+<text x="1094" y="611" font-size="17" font-weight="700" fill="#0b0b0c">Décision</text>
+<text x="1094" y="635" font-size="14" fill="#3a393c">Oui : anomalie</text>
+<text x="1094" y="655" font-size="14" fill="#3a393c">Non : pièce acceptée</text>
+<path d="M213 168.0H236" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M423 168.0H446" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M633 168.0H656" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M843 168.0H866" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M213 398.0H236" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M423 398.0H446" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M633 398.0H656" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M843 398.0H866" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M213 628.0H236" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M423 628.0H446" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M633 628.0H656" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M843 628.0H866" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1053 628.0H1076" stroke="#a5a29c" stroke-width="2" marker-end="url(#a)"/>
+<path d="M540.0 219V345" stroke="#ff5a26" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#b)"/>
+<rect x="548.0" y="238" width="95.19999999999999" height="22" fill="#0b0b0c"/><text x="553.0" y="254" font-size="13.5" fill="#ff7a4d">statistiques</text>
+<path d="M750.0 219V345" stroke="#ff5a26" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#b)"/>
+<rect x="758.0" y="238" width="59.699999999999996" height="22" fill="#0b0b0c"/><text x="763.0" y="254" font-size="13.5" fill="#ff7a4d">mémoire</text>
+<path d="M540.0 449V575" stroke="#ff5a26" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#b)"/>
+<rect x="548.0" y="468" width="81.0" height="22" fill="#0b0b0c"/><text x="553.0" y="484" font-size="13.5" fill="#ff7a4d">correction</text>
+<path d="M750.0 449V575" stroke="#ff5a26" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#b)"/>
+<rect x="758.0" y="468" width="59.699999999999996" height="22" fill="#0b0b0c"/><text x="763.0" y="484" font-size="13.5" fill="#ff7a4d">mémoire</text>
+<path d="M960.0 449V575" stroke="#ff5a26" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#b)"/>
+<rect x="968.0" y="468" width="45.5" height="22" fill="#0b0b0c"/><text x="973.0" y="484" font-size="13.5" fill="#ff7a4d">seuil</text>
+<path d="M30 724H1260" stroke="#2c2b2d"/>
+<rect x="30" y="746" width="16" height="16" rx="3" fill="#18181a" stroke="#ff5a26" stroke-width="2"/><text x="54" y="759" font-size="14" fill="#b9b6b0">Ajouté par LightShift</text><rect x="226" y="746" width="16" height="16" rx="3" fill="#18181a" stroke="#57555a"/><text x="250" y="759" font-size="14" fill="#b9b6b0">Base PatchCore</text><path d="M384 754h34" stroke="#ff5a26" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#b)"/><text x="428" y="759" font-size="14" fill="#b9b6b0">Réutilisé à l'étape suivante</text>
+</svg>

@@ -1,9 +1,12 @@
 # Organisation du dépôt
 
+Pour le fonctionnement du projet, voir [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```text
 lightshift-patchcore/
 ├── README.md            résultat principal et démarrage
 ├── START_HERE.md        première lecture
+├── r.md                 consignes pour l'interface React
 ├── src/lightshift/      code du projet
 ├── experiments/         scripts des expériences
 ├── results/             tableaux et graphiques
@@ -40,6 +43,7 @@ lightshift-patchcore/
 | `visa_exploratory.py`, `visa_exploratory_report.py` | Étude VisA : calcul, puis tableaux et graphiques |
 | `reproduce_patchcore.py` | Reproduction de PatchCore |
 | `m3_*.py` | Pilote officiel |
+| `bottle_demo_measure.py` | Mesures de la bouteille de démonstration |
 | `next_study.py`, `decision_evidence.py`, `layer_bank_memory.py` | Études sur images synthétiques |
 | Autres scripts | Surtout la première livraison ; voir [REPRODUIRE.md](REPRODUIRE.md) |
 
@@ -58,8 +62,8 @@ lightshift-patchcore/
 | `results/` | [Sommaire des résultats](../results/README.md) |
 | `docs/` | [Sommaire de la documentation](README.md) |
 | `configs/` | `protocol_v2.2.toml` est gelé, avec son empreinte dans `protocol_v2.2.lock.json` |
-| `tests/` | 29 modules, 491 tests, sans vraie image de jeu de données par défaut |
-| `scripts/` | `Lancer_Streamlit.cmd` pour l'interface ; outils de contrôle et de démonstration |
+| `tests/` | 30 modules, 495 tests, sans vraie image de jeu de données par défaut |
+| `scripts/` | `Lancer_Streamlit.cmd` pour l'interface ; `prepare_bottle_demo.py` pour la bouteille ; outils de contrôle et de démonstration |
 | `outputs/` | Calculs locaux, ignorés par Git |
 
 Les jeux de données ne sont pas dans le dépôt.

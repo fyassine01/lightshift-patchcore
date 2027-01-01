@@ -1,7 +1,8 @@
 # Engineering guide: methods, API v2, web interface, MLOps
 
-Status: **development, synthetic data only.** Nothing described here has been evaluated on VisA,
-MVTec AD or M2AD, and no number produced by these tools is experimental evidence. The frozen protocol
+Status: **development.** The checks described here use synthetic data, and no number they produce is
+experimental evidence. Real-image results are exploratory and kept apart: [results](../results/README.md).
+Overview with a diagram: [ARCHITECTURE.md](ARCHITECTURE.md). The frozen protocol
 (`docs/PROTOCOL.md`, v2.2) and the Milestone 3 plan (revision 7) are not changed by this work.
 
 ## 1. What is where
@@ -133,4 +134,6 @@ then start the server as in section 3. The artifact holds the bank, the source s
 scores and the SHA-256 of the images used; a damaged file, another backbone or another alpha is refused. The
 product name is `visa-pcb1`. B2c stays refused (its shrinkage is not frozen), and B2a needs an explicit
 `n_correction`. The heatmap is drawn on the centred crop that WRN50 sees: a defect outside this crop is invisible.
+For the bottle demonstration, `scripts/prepare_bottle_demo.py --photos <folder outside the repository>` builds
+`outputs/artifacts/bottle.npz` (product `mvtec-bottle`) and the calibration and test photos. It needs MVTec AD.
 The API itself does not validate the model; see [RAPPORT_VISA_EXPLORATOIRE.md](RAPPORT_VISA_EXPLORATOIRE.md).

@@ -389,3 +389,14 @@ Real VisA photos were read for the first time here, at the user's request and **
 | Correction | `test_smoke_multiworker`, 3 tests; two real servers on Windows (`processes`) | Bursts of parallel requests for up to 90 s. A late worker passes; a missing or disagreeing worker still fails | PASS |
 
 The suite now has 29 modules and 491 tests. Only the smoke test changed, not the API.
+
+## 1 January 2027 (late night): bottle demonstration, architecture page, new README
+
+| Criterion | Test or command | Evidence | Status |
+|---|---|---|---|
+| Bottle photo groups | `test_bottle_demo`, 4 tests | Groups disjoint, test photos from the official test set only, photos refused inside the repository | PASS |
+| Bottle table | `experiments/bottle_demo_measure.py`, two lightings run again | Same rows as `results/demo_bouteille/eclairages.csv` | PASS |
+| Real API with the bottle bank | Three simulated lightings (`temperature-2`, `brightness-3`, `shade-3`), 30 calibration and 20 test photos | Calibration and decisions returned through HTTP | PASS |
+| Full suite | unittest, 30 modules, three parallel parts | 495 tests, 491 pass, 0 fail, 4 skipped | PASS |
+| Relative links | One-off check over every Markdown file | 0 broken link | PASS |
+| API web page in a browser with the real model, Docker image, React interface | — | Not tested, not built, not built | NOT RUN |
