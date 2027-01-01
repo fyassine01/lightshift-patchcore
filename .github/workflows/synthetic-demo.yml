@@ -1,0 +1,32 @@
+name: Synthetic demo
+on: [push, pull_request]
+# Separate from the mandatory "Verify LightShift" workflow, whose steps are fixed by
+# docs/MILESTONE3_PILOT_PLAN.md (D13) and tests/test_m3_ci.py. This job runs the end-to-end synthetic
+# demonstration (API with the mock model, calibration, prediction, study runners, local tracking) and
+# validates the Compose file. It writes only under the runner's temporary directory, uses no dataset and
+# no weights, builds and pulls no image, and fails if the checkout is changed.
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt -r requirements-service.txt -r requirements-test.txt
+      - run: python -m pip install --no-build-isolation --no-deps -e .
+      - name: Record the working tree
+        run: python scripts/check_worktree.py snapshot "$RUNNER_TEMP/worktree_before.json" --strict
+      - name: Synthetic end-to-end demonstration
+        run: python scripts/demo_synthetic.py --out "$RUNNER_TEMP/demo"
+      - name: Multi-worker smoke test (uvicorn, 2 workers, shared store in the runner's temporary directory)
+        run: python scripts/smoke_multiworker.py --store "$RUNNER_TEMP/mw_store"
+      - name: Frontend script syntax
+        run: node --check app/static/v2/app.js
+      - name: Validate the Compose file (no build, no pull)
+        run: LIGHTSHIFT_API_TOKEN=ci-placeholder docker compose config --quiet
+      - name: Check that nothing in the checkout changed
+        run: |
+          git diff --exit-code --stat
+          python scripts/check_worktree.py verify "$RUNNER_TEMP/worktree_before.json" --strict

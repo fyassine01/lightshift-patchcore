@@ -1,0 +1,45 @@
+name: Legacy v1 reporting (manual)
+# Separate from mandatory CI (docs/MILESTONE3_PILOT_PLAN.md, D13). Runs only when started by hand.
+# The six v1 scripts run in a throw-away second checkout ("scratch"); the "committed" checkout is never
+# written. The regenerated CSVs are then compared with the committed ones. The PDF report is not
+# compared: its bytes change on every run (no fixed CreationDate). A mismatch is a reproducibility
+# finding and FAILS the run (nonzero exit of the comparison step); the committed CSVs are never
+# regenerated to make it pass. There is no input to disable the failure; --allow-mismatch is a local
+# diagnostic override of the script and is never passed here.
+on:
+  workflow_dispatch:
+jobs:
+  legacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: committed
+      - uses: actions/checkout@v4
+        with:
+          path: scratch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: committed/requirements.txt
+      - run: python -m pip install -r committed/requirements.txt -r committed/requirements-service.txt
+      - run: python -m pip install --no-build-isolation --no-deps -e scratch
+      - name: Run the v1 scripts in the throw-away copy only
+        working-directory: scratch
+        run: |
+          python experiments/evaluate_pilot.py
+          python experiments/summarize_categories.py
+          python experiments/paired_tests.py
+          python experiments/lighting_drift.py
+          python experiments/grid_calibration_study.py
+          python experiments/make_report.py
+      - name: Compare regenerated CSVs with the committed ones
+        run: >-
+          python committed/scripts/compare_legacy_outputs.py
+          --committed committed --regenerated scratch --report legacy_comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-comparison
+          path: legacy_comparison.json
