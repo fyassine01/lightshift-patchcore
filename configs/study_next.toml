@@ -1,0 +1,103 @@
+# LightShift-PatchCore: experiment definitions for QR3-QR6 (next milestone). DRAFT, NOT FROZEN.
+# Separate from the frozen protocol (configs/protocol_v2.2.toml), which this file does not change.
+# Every value here is a proposal for the delegated review; values taken from the frozen protocol
+# are only referenced (alpha, seeds, families), and lightshift.study.design checks they agree.
+# No real-data run may use this file before it is reviewed and frozen.
+version = "0.1-draft"
+status = "draft"
+
+[common]
+alpha_from_protocol = true          # alpha = protocol [calibration].alpha (0.10)
+seeds_from_protocol = true          # seeds = protocol [splits].seeds (0-4)
+coreset_percentage = 0.01           # vanilla budget; B1 uses the same NUMBER of patches (docs/chunk05.md)
+b2c_shrinkage = "to be selected on VisA (docs/AUDIT.md W14); synthetic runs pass it explicitly"
+
+[decisions]
+# Delegated reviewer's PRELIMINARY directions (2026-12-30), docs/DECISIONS_PENDING.md. Not frozen, not
+# supervisor decisions. lightshift.study.design refuses status = "frozen" here before the formal review.
+status = "preliminary"
+b2_feature_space = "embedding_1024"            # raw layer2/layer3 alignment: separate ablation, not implemented
+b2c_shrinkage = "not selected; configurable; VisA dev selection only when authorized"
+b2b_source_calibration = "normalised_like_test"
+qr4_grids = "separate B2 and B3 grids (docs/chunk03.md); P3 allocation study kept separate"
+b1_shade_directions = ["left_to_right"]        # extra directions: optional ablation, needs protocol authorization
+api_allocation = "follow the frozen QR3/P3 allocation; the API demo default is not a scientific setting"
+api_alpha = 0.10
+b1_reference_condition = "all families (special status: not leave-one-family-out; marked in tables)"
+# Added 2026-12-30 (milestone 4 engineering pass), OPEN, for the delegated review:
+qr3_equal_budget = "every method uses the same total n = n_correction + n_calibration (frozen P3, P4); corrected from the earlier draft, where B2+B3 got 30 images and B3 only 20"
+t1_budget = "open: 'vanilla' (same rows as the vanilla bank) or 'percentage' (vanilla coreset percentage of the target patches)"
+t2_mode = "open: 'append' (vanilla bank + target coreset; bank grows) or 'vanilla' (one coreset of source + target at the vanilla budget)"
+b2m_weight = "open: target weight of the exploratory mixed variant; no value selected"
+t4_rule = "mean + 3 x sample std (ddof 1) of the target calibration scores (docs/chunk05.md); no guarantee"
+
+[qr3]
+# Full B1 x B2 x B3 plan, 16 combinations, also on unshifted images (docs/chunk02.md, docs/chunk03.md).
+plan = "B1 x B2{none,a,b,c} x B3"
+include_reference_condition = true
+b1_rule = "leave one family out: the bank for test family F never contains F (protocol P13)"
+n_correction = 10                   # proposal; used by methods with BOTH a correction group and B3
+n_calibration = 20                  # proposal; total n = 30 (a protocol P3 budget) for EVERY method:
+                                    # B3 only uses (0, 30), B2a alone (30, 0), B2a + B3 (10, 20)
+hypothesis = "B2 recovers >= 30 % of the lost AUROC; B3 brings mean FPR to <= alpha with recall loss <= 10 points; B1 reduces the AUROC drop at equal bank budget (docs/chunk03.md, to falsify)"
+
+[baselines]
+# Simple baselines T1-T4 (docs/chunk05.md), the two guarantees B3 / B3-tol (protocol P19) as separate
+# methods, the P12 pair (B3 only vs B2 + B3) and the exploratory mixed variant B2m, at ONE total budget
+# n = n_correction + n_calibration that every method shares (P3). Values below are synthetic-run
+# parameters for the software, NOT selected values: the real ones need the delegated review (P7: VisA).
+include_reference_condition = true
+n_correction = 10                   # same allocation as [qr3]
+n_calibration = 20
+parameters_status = "preliminary"   # lightshift.study.design refuses "frozen"
+synthetic_t1_budget = "vanilla"
+synthetic_t2_mode = "append"
+synthetic_b2m_weight = 0.5
+
+[ablation_layers]
+# Ablation A1 (project subject, 4.5): layer2, layer3, both. Vanilla PatchCore, one factor at a time.
+# Same NUMBER of bank vectors in the three settings: int(source patches of the reference setting x percentage).
+# Working choice for synthetic runs; the rule for real data stays open (D-ABL-layers).
+settings = [["layer2"], ["layer3"], ["layer2", "layer3"]]
+coreset_percentage = 0.10           # synthetic runner's size; must stay below 0.25 (layer3 has 1/4 of the patches)
+include_reference_condition = true
+parameters_status = "preliminary"   # lightshift.study.design refuses "frozen"
+
+[ablation_coreset]
+# Ablation A2 (project subject, 4.5): coreset size. Vanilla and B1 (leave one family out) have the same
+# number of bank vectors at each size. Synthetic runs only; sizes for real data stay open (D-ABL-coreset).
+percentages = [0.01, 0.10, 0.25]
+include_reference_condition = true
+parameters_status = "preliminary"   # lightshift.study.design refuses "frozen"
+
+[ablation_b1_family]
+# Ablation A4 (project subject, 4.5): one bank per single family. A bank is never tested on its own family
+# (P13): those cells are NOT RUN. 0.10 is the synthetic runner's size (0.01 leaves 7 vectors in the toy bank).
+coreset_percentage = 0.10
+include_reference_condition = true
+parameters_status = "preliminary"
+
+[qr4]
+# Separate curves per brick (docs/chunk03.md, QR4 row), plus the grid quoted in the parallel-development
+# authorization. Cells that the frozen rules make impossible are kept and reported NOT RUN with the reason.
+b2_budgets_spec = [0, 1, 2, 5, 10, 20]
+b3_budgets_spec = [9, 19, 30, 50]
+authorization_budgets = [0, 1, 5, 20, 50]
+draws_min = 20                      # docs/chunk03.md: at least 20 draws per n
+b3_fixed_calibration_for_b2_curve = 20
+b2_variant_for_b3_curve = "none"
+note = "frozen protocol P3 uses n in {10, 20, 30, 50} for the main B2+B3 allocation study; QR4 curves are exploratory and do not replace it"
+
+[qr5]
+measures = ["latency_p50_ms", "latency_p95_ms", "process_peak_working_set_bytes", "process_peak_committed_bytes", "bank_rows", "bank_bytes", "bank_build_s", "b2_fit_s", "b3_calibration_s", "source_statistics_s"]
+memory_note = "peak memory is per process (whole run), not per method; a per-method figure needs one process per method"
+latency_repeats = 3
+hypothesis = "B2 and B3 add < 5 % p95 latency; at constant budget B1 adds no inference cost but lengthens bank construction (docs/chunk03.md, to falsify)"
+hardware_rule = "always name the hardware (docs/chunk05.md); CPU only on this machine"
+
+[qr6]
+limit_families = ["blur", "perspective"]           # frozen protocol limit cases (lightshift.shifts.LIMIT_FAMILIES)
+pixel_metrics_not_run_for = ["perspective"]        # moves pixels; masks invalid (shifts.MOVES_PIXELS)
+proposed_extra_shifts = ["gaussian_noise", "jpeg_compression"]
+proposed_status = "PROPOSED - not in frozen protocol v2.2; needs protocol v2.3 before any run"
+hypothesis = "under perspective, B2 + B3 recovers < 20 % of the lost AUROC; blur is an open question (docs/chunk03.md)"
