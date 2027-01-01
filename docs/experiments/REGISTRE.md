@@ -12,6 +12,7 @@ vérifient le logiciel et non la performance.
 | E5 | 29 déc. 2026 | Diagnostic de `screw` | Réel, MVTec AD | Diagnostic | [rapport](../archives/jalons/MILESTONE2_DIAGNOSTIC_SCREW.md) |
 | E6 | 30 déc. 2026 – 1er janv. 2027 | QR3 à QR6, ablations | Synthétique | Vérification du logiciel | [VERIFICATION.md](../VERIFICATION.md) |
 | **E7** | 1er janv. 2027 | **B1, B2, B3 sous 18 conditions, 4 objets** | **Réel, VisA** | **Exploratoire, éclairages simulés** | [rapport](../RAPPORT_VISA_EXPLORATOIRE.md), [tableaux](../../results/visa_exploratoire/) |
+| E8 | 1er janv. 2027 | Bouteille de démonstration : PatchCore, B3, B2b+B3, B2a+B3 sous 15 éclairages | Réel, MVTec AD `bottle` | Démonstration, objet **choisi parce qu'il marche bien**, hors protocole gelé, déjà utilisé en v1. À déclarer dans tout enregistrement OSF | [tableau](../../results/demo_bouteille/) |
 
 ## E7 en détail
 

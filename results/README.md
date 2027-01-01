@@ -22,6 +22,12 @@ Fichiers de `visa_exploratoire/` :
 | `questions.json` | Mesures pour QR1, QR2 et QR5, et localisation (AU-PRO) |
 | `methodes.png`, `familles.png` | Graphiques du rapport |
 
+## Démonstration
+
+| Dossier | Étude | Images | Lecture |
+|---|---|---|---|
+| [demo_bouteille/](demo_bouteille/) | Bouteille sous 15 éclairages simulés, une graine, 20 normales et 63 défauts | MVTec AD, `bottle` | **Exemple choisi parce qu'il marche bien.** Ne pas le présenter comme le résultat général |
+
 ## Première livraison (v1)
 
 Ancien protocole, images MVTec AD. Résultats conservés pour l'historique, sans modification.
